@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231e8e3e'/%3E%3Cpath d='M17 9h22l10 10v36H17z' fill='%23fff'/%3E%3Cpath d='M39 9v10h10' fill='%23cfe8d5'/%3E%3Cpath d='M33 22v17m-8-8 8 9 8-9' stroke='%231e8e3e' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='23' y='44' width='20' height='4' rx='2' fill='%231e8e3e'/%3E%3C/svg%3E">
-<title>内示 取込ツール</title>
+<title>内示取込・リミット表 ツール</title>
 <style>
   :root{
     --bg:#f4f6f9; --card:#fff; --ink:#1d2330; --sub:#5b6577; --line:#d5dbe5;
@@ -16,6 +16,7 @@
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Yu Gothic UI","游ゴシック","Meiryo",sans-serif;font-size:14px}
   header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   header h1{margin:0;font-size:21px}
+  header .ver{font-size:12px;background:rgba(255,255,255,.18);border-radius:20px;padding:2px 10px}
   header .steps{font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
   header .steps b{background:#fff;color:var(--navy);border-radius:50%;display:inline-block;width:20px;height:20px;text-align:center;line-height:20px;margin-right:4px}
   main{padding:14px 18px;max-width:1900px;margin:0 auto}
@@ -83,16 +84,70 @@
   .hidden{display:none!important}
   details summary{cursor:pointer;font-weight:bold;color:var(--navy)}
   select.cand{font-size:11px;max-width:220px}
+
+  /* ===== リミット表（下の部分） ===== */
+  :root{ --split2:#FFFF00; --split3:#FFF2CC; }
+  #ltSec{margin-top:22px;border-top:4px solid var(--navy);padding-top:14px}
+  #ltSec .lthead h2{font-size:19px;margin:0 0 4px}
+  #ltSec .ltdrop{border:3px dashed #8aa4c4;border-radius:12px;background:#fff;padding:14px;text-align:center;cursor:pointer;transition:.15s}
+  #ltSec .ltdrop.over{background:#e8f0fb;border-color:var(--navy)}
+  #ltSec .ltdrop .big{font-size:16px;font-weight:bold;color:var(--navy)}
+  #ltSec .ltdrop .small{color:var(--sub);margin-top:4px;font-size:12px}
+  #ltSec input[type=text],#ltSec input[type=number],#ltSec select{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;min-width:120px;font-family:inherit}
+  #ltSec label.f{font-size:13px}
+  #lt_status{font-size:18px;font-weight:bold;padding:12px 16px;border-radius:8px;margin-bottom:12px;display:none}
+  #lt_status.ok{display:block;background:var(--okbg);color:var(--ok);border:2px solid var(--ok)}
+  #lt_status.ng{display:block;background:var(--ngbg);color:var(--ng);border:2px solid var(--ng)}
+  #lt_status.warn{display:block;background:var(--warnbg);color:var(--warn);border:2px solid #f9ab00}
+  #ltSec .kpi{background:#f7f9fc;padding:8px 14px;min-width:120px}
+  #ltSec .kpi .l{font-size:12px} #ltSec .kpi .v{font-size:24px}
+  table.issues{border-collapse:collapse;width:100%;font-size:14px}
+  table.issues th,table.issues td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+  table.issues th{background:#eef1f6}
+  table.issues tr.ng td{background:var(--ngbg)} table.issues tr.warn td{background:var(--warnbg)}
+  #ltSec .tag{color:#fff;padding:2px 8px} #ltSec .tag.warn{color:#3b2a00}
+  .yama{display:grid;grid-template-columns:70px 1fr 120px;gap:4px 10px;align-items:center;font-size:14px}
+  .yama .bar{height:18px;background:#7b9cc4;border-radius:3px}
+  .yama .bar.peak{background:#e8710a}
+  #ltSec .wrap{max-height:none;background:#fff}
+  table.lt{border-collapse:collapse;font-size:13px;white-space:nowrap}
+  table.lt td{border:1px solid #9aa5b5;padding:4px 6px;text-align:center;vertical-align:middle;min-width:44px}
+  table.lt td.title{font-size:24px;font-weight:bold;border:none;text-align:left;padding:6px 4px}
+  table.lt td.blank{border:none}
+  table.lt td.hdr{background:var(--navy);color:#fff;font-weight:bold;font-size:15px}
+  table.lt td.sub{background:var(--navy2);font-weight:bold}
+  table.lt td.area{font-size:20px;font-weight:bold;background:#f7f9fc}
+  table.lt td.split2{background:var(--split2)}
+  table.lt td.split3{background:var(--split3)}
+  table.lt td.total{background:#f2f2f2;font-weight:bold}
+  table.lt td.note{border:none;text-align:left;color:#333}
+  table.lt td.bb{border-bottom:3px solid #333}
+  table.lt td.hdr.corner{white-space:normal;min-width:120px}
+  .legend{font-size:13px;color:var(--sub)}
+  .legend span{display:inline-block;width:14px;height:14px;vertical-align:middle;border:1px solid #999;margin:0 4px 0 10px}
+  /* 「印刷」ボタン（リミット表）を押したときは、リミット表だけを印刷する */
+  @media print{
+    @page{size:A3 landscape;margin:8mm}
+    body.print-lt{background:#fff}
+    body.print-lt header, body.print-lt main > :not(#ltSec), body.print-lt #ltSec .noprint{display:none!important}
+    body.print-lt main{padding:0;max-width:none}
+    body.print-lt #ltSec{margin:0;border:none;padding:0}
+    body.print-lt #ltSec .card{border:none;padding:0;margin:0}
+    body.print-lt #ltSec .wrap{border:none;overflow:visible}
+    body.print-lt table.lt{font-size:11px}
+    body.print-lt table.lt td.hdr,body.print-lt table.lt td.sub,body.print-lt table.lt td.split2,body.print-lt table.lt td.split3,body.print-lt table.lt td.total,body.print-lt table.lt td.area{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>客先内示 → 管理シート 取込ツール</h1>
+  <h1>客先内示 → 管理シート・リミット表 ツール</h1><span class="ver">ver 2026-12-02</span>
   <div class="steps">
     <span><b>1</b>管理シートと各社の内示ファイルをまとめてドロップ</span>
     <span><b>2</b>稼働日数を入力</span>
     <span><b>3</b>黄色（内示なし）を手入力</span>
     <span><b>4</b>管理シートを出力</span>
+    <span><b>5</b>リミット表が下にできる</span>
   </div>
 </header>
 <main>
@@ -160,6 +215,90 @@
       </ul>
     </details>
   </div>
+
+  <section id="ltSec">
+  <div class="card noprint lthead">
+    <h2>リミット表</h2>
+    <div class="muted" style="font-size:13px">上の「管理シートを出力（.xlsx）」を押すと、出力した管理シートから<b>自動でリミット表を作り</b>、この下に表示します。Excel出力・印刷・現場用HTML出力は、下のボタンで行います。</div>
+  </div>
+
+  <div class="card noprint">
+    <div id="lt_drop" class="ltdrop">
+      <div class="big">Excelで手直しした管理シートからリミット表だけ作るときは、ここにドロップ</div>
+      <div class="small">またはクリックしてファイルを選択（.xlsx / .xlsm）※ネット接続不要・データは外部に送信されません</div>
+      <input type="file" id="lt_file" accept=".xlsx,.xlsm" class="hidden">
+    </div>
+  </div>
+
+  <div class="card noprint">
+    <div class="row">
+      <label class="f">月度<input type="text" id="lt_month" style="width:110px"></label>
+      <label class="f">表題<input type="text" id="lt_title" style="width:240px" value="掛け置き作業管理表"></label>
+      <label class="f">必要数の丸め
+        <select id="lt_round">
+          <option value="ceil">切り上げ（欠品させない）</option>
+          <option value="round">四捨五入</option>
+        </select>
+      </label>
+      <label class="f">1人あたり稼働時間(h)<input type="number" id="lt_workh" value="8" min="1" max="24" step="0.5" style="width:90px"></label>
+      <label class="f">用紙
+        <select id="lt_paper"><option value="8">A3 横</option><option value="9">A4 横</option></select>
+      </label>
+      <label class="f">Excelの印刷
+        <select id="lt_fit"><option value="one">1枚に全部入れる</option><option value="width">横幅だけ1枚・縦は複数ページ</option></select>
+      </label>
+      <div style="flex:1"></div>
+      <button class="btn-main" id="lt_btnXlsx" disabled>Excel出力（リミット表）</button>
+      <button class="btn-sub" id="lt_btnPrint" disabled>印刷</button>
+      <button class="btn-main" id="lt_btnHtml" disabled style="background:var(--navy)">HTML出力（現場用・済みチェック）</button>
+    </div>
+    <div id="lt_ackRow" class="hidden" style="margin-top:10px;color:var(--ng);font-weight:bold">
+      <label><input type="checkbox" id="lt_ack" style="transform:scale(1.4);margin-right:8px">赤（NG）の内容を確認しました。NGの品番を除いたまま出力します</label>
+    </div>
+  </div>
+
+  <div id="lt_status" class="noprint"></div>
+
+  <div id="lt_result" class="hidden">
+    <div class="card noprint">
+      <div class="kpis" id="lt_kpis"></div>
+    </div>
+
+    <div class="card noprint" id="lt_issuesCard">
+      <div style="font-weight:bold;margin-bottom:8px">異常・注意リスト（アンドン）</div>
+      <div id="lt_issues"></div>
+    </div>
+
+    <div class="card noprint">
+      <div style="font-weight:bold;margin-bottom:8px">リミット時刻別の山積み（必要時間）</div>
+      <div class="yama" id="lt_yama"></div>
+      <div class="muted" style="margin-top:6px">オレンジ＝最も作業が集中するリミット時刻。前倒し・配員の検討に使ってください（平準化）。</div>
+    </div>
+
+    <div class="card">
+      <div class="legend noprint" style="margin-bottom:8px">
+        色の意味：<span style="background:var(--split2)"></span>2分割 <span style="background:var(--split3)"></span>3分割
+        （掛け置き管理表の必要時間の式「/2」「/3」から自動判定）
+      </div>
+      <div class="wrap"><table class="lt" id="lt_lt"></table></div>
+    </div>
+
+    <div class="card noprint">
+      <details>
+        <summary>読み取りルール（標準）</summary>
+        <ul class="muted">
+          <li><b>管理シート（G列「生産リミット時間」がある形）</b>のときは、1行＝1品番として読みます。行の見出し＝メーカー、リミット時刻＝生産リミット時間、必要時間＝コンベアー付帯作業工数の「着荷」（当月）、ハンガー＝塗装条件のハンガー、必要数＝日当り数（箱）・素材（当月）。生産リミット時間が空欄で日当り数（箱）もない品番は生産なしとして読みません。空欄なのに箱数がある品番はNGとして表示します。</li>
+          <li>「必要時間」と書かれた行を見つけ、その1行上を<b>作業エリア（I2・J1…）＋品番</b>の行として読みます。</li>
+          <li>同じエリアの下の行から「リミット時間」「ハンガー種類」「日あたり必要数」を読みます。行の追加・エリアの追加にも自動で対応します。</li>
+          <li>リミット時刻の列は、いちばん早い時刻からいちばん遅い時刻まで<b>1時間ごと</b>に自動で作ります（品番のない時間も空いた列になります）。<b>0:00 は 24時</b>として右端（24:00）に置き、0:00 があれば 24:00 まで作ります。</li>
+          <li>必要時間は「(0.6h)」の形で小数1桁。0.1h未満は「(0.0h)」。必要数は設定に従い整数化します。</li>
+          <li>リミット時間が空欄の品番は<b>NG（表に載せない）</b>として先頭に表示します。必要時間0・ハンガー空欄・必要数0は<b>注意</b>（管理シートに未登録の可能性）。</li>
+          <li>Excelの数式は「最後に保存されたときの計算結果」を読みます。管理表を開いて再計算・保存してからドロップしてください。</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+  </section>
 </main>
 
 <script>
@@ -1204,6 +1343,11 @@ async function exportXlsx(){
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
   a.download = tpl.name.replace(/\.(xlsx|xlsm|xls)$/i,"") + `_${M}月度内示反映.xlsx`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  // 出力した管理シートから、下にリミット表を自動で作る（式のセルは新しい月産数・稼働日数で計算し直す）
+  if(window.LT){
+    try{ await LT.load(await blob.arrayBuffer(), a.download, { recalc:true, auto:true }); }catch(e){ console.error(e); }
+    LT.section.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
 }
 async function addLogSheet(zip, wb, log, T, days){
   const name="内示取込ログ";
@@ -1240,7 +1384,7 @@ async function addLogSheet(zip, wb, log, T, days){
   $("file").addEventListener("change",e=>{ addFiles([...e.target.files]); e.target.value=""; });
   ["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{ e.preventDefault(); if(ev==="drop"||e.target===drop) drop.classList.remove("over"); }));
-  document.addEventListener("drop",e=>{ if(e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
+  document.addEventListener("drop",e=>{ if(e.target.closest && e.target.closest("#lt_drop")) return; if(e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
   $("month").addEventListener("change",()=>{ S.month=+$("month").value; S.rows.forEach(r=>r.cells=[]); updateMonthLabels(); recompute(); });
   [0,1,2].forEach(k=>$("d"+k).addEventListener("input",()=>{ updateMonthLabels(); if(S.docs.some(d=>d.rate)) recompute(); else { renderTable(); renderKpi(); updateOut(); } }));
   $("ack").addEventListener("change",updateOut);
@@ -1268,6 +1412,1210 @@ async function addLogSheet(zip, wb, log, T, days){
       row.cells=row.cells.map(c=>c.src==="auto"?{v:null,src:"blank"}:c); recompute(); }
   });
   updateMonthLabels(); renderAll();
+})();
+</script>
+<script>
+/* =========================================================
+   リミット表（もとの「リミット表作成ツール」をそのまま入れたもの）
+   ・名前が上の内示取込とぶつからないよう、全体を (function(){ ... })() で包んでいる
+   ========================================================= */
+(function(){
+"use strict";
+/* =========================================================
+   掛け置き リミット表 作成ツール
+   - 入力：掛け置き管理表データ（.xlsx）
+   - 出力：リミット表（画面・印刷・.xlsx）
+   設定値を変えたいときは、この下の CFG を書き換えてください。
+   ========================================================= */
+const CFG = {
+  splitFill: { 2: "FFFFFF00", 3: "FFFFF2CC" },   // 2分割・3分割の色（Excel出力）
+  headerFill: "FF1F4E78", subFill: "FFD9E1F2", totalFill: "FFF2F2F2",
+  font: "Yu Gothic UI",
+  colW: { A: 16, part: 14, time: 10, hanger: 14, qty: 8 },  // 列幅
+};
+
+const $ = id => document.getElementById("lt_"+id);   // 内示取込の画面と名前がぶつからないよう、リミット表の部品は id の頭に「lt_」を付けている
+let parsed = null;   // 読み取り結果
+let model = null;    // 表のモデル（画面とExcelで共通）
+
+/* ---------- 設定の記憶（このPCのブラウザだけ） ---------- */
+function loadPrefs(){
+  try{
+    const p = JSON.parse(localStorage.getItem("limitTool.prefs")||"{}");
+    if(p.title) $("title").value = p.title;
+    if(p.round) $("round").value = p.round;
+    if(p.workh) $("workh").value = p.workh;
+    if(p.paper) $("paper").value = p.paper;
+    if(p.fit) $("fit").value = p.fit;
+  }catch(e){}
+  $("month").value = (new Date().getMonth()+1) + "月度";
+}
+function savePrefs(){
+  try{ localStorage.setItem("limitTool.prefs", JSON.stringify({title:$("title").value, round:$("round").value, workh:$("workh").value, paper:$("paper").value, fit:$("fit").value})); }catch(e){}
+}
+
+/* ---------- 共通 ---------- */
+const norm = s => String(s==null?"":s).replace(/[\s　]/g,"");
+function colToIdx(L){ let n=0; for(const ch of L) n=n*26+(ch.charCodeAt(0)-64); return n; }
+function idxToCol(n){ let s=""; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26);} return s; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* 時刻を「分」に変換（Excelの時刻シリアル値 / "10:00" 文字列 どちらも可） */
+/* 時刻 → 分。0:00 は1日の終わり（24:00 ＝ 1440分）として、表のいちばん右に置く */
+function toMinutes(v){
+  if(v==null || v==="") return null;
+  let m = null;
+  if(typeof v === "number"){
+    const frac = v - Math.floor(v);              // 日付付きでも時刻部分だけ使う
+    m = Math.round(frac * 1440) % 1440;          // Excelの「1900/1/1 0:00」（＝1）は 0:00
+  }else{
+    const s = String(v).replace(/：/g,":").trim();
+    const mm = s.match(/^(\d{1,2}):(\d{2})/);
+    if(mm) m = ((+mm[1])*60 + (+mm[2])) % 1440;
+    else { const n = Number(s); if(!isNaN(n) && n>=0 && n<1) m = Math.round(n*1440) % 1440; }
+  }
+  return m === 0 ? 1440 : m;
+}
+const fmtTime = m => Math.floor(m/60) + ":" + String(m%60).padStart(2,"0");   // 1440分（0:00）は「24:00」と書く
+function fmtHour(h){
+  if(!(h>0)) return "(0.0h)";
+  if(h < 0.1) return "(0.0h)";
+  return "(" + (Math.round(h*10)/10).toFixed(1) + "h)";
+}
+function roundQty(q){
+  if(typeof q!=="number" || isNaN(q)) return null;
+  return $("round").value==="round" ? Math.round(q) : Math.ceil(q - 1e-9);
+}
+
+/* =========================================================
+   1) xlsx 読み取り（JSZip＋XML。保存時の計算結果を読む）
+   ========================================================= */
+async function readXlsx(buf){
+  const zip = await JSZip.loadAsync(buf);
+  const dp = new DOMParser();
+  const xml = async p => { const f = zip.file(p); return f ? dp.parseFromString(await f.async("string"),"application/xml") : null; };
+
+  // 共有文字列
+  const sst = [];
+  const ssDoc = await xml("xl/sharedStrings.xml");
+  if(ssDoc){
+    for(const si of ssDoc.getElementsByTagName("si")){
+      let t=""; for(const x of si.getElementsByTagName("t")){
+        if(x.parentNode.localName==="rPh") continue;  // ふりがなは除外
+        t += x.textContent;
+      } sst.push(t);
+    }
+  }
+  // シート一覧
+  const wb = await xml("xl/workbook.xml");
+  const rels = await xml("xl/_rels/workbook.xml.rels");
+  const relMap = {};
+  for(const r of rels.getElementsByTagName("Relationship")) relMap[r.getAttribute("Id")] = r.getAttribute("Target");
+  const sheets = [];
+  for(const s of wb.getElementsByTagName("sheet")){
+    const rid = s.getAttribute("r:id") || s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+    let t = relMap[rid]||""; t = t.replace(/^\/?xl\//,"").replace(/^\//,"");
+    sheets.push({name:s.getAttribute("name"), path:"xl/"+t});
+  }
+  const out = [];
+  for(const sh of sheets){
+    const doc = await xml(sh.path); if(!doc) continue;
+    const grid = {}; let maxR=0,maxC=0;
+    for(const c of doc.getElementsByTagName("c")){
+      const ref = c.getAttribute("r"); const m = ref.match(/^([A-Z]+)(\d+)$/); if(!m) continue;
+      const col = colToIdx(m[1]), row = +m[2];
+      const t = c.getAttribute("t");
+      const vEl = c.getElementsByTagName("v")[0], fEl = c.getElementsByTagName("f")[0];
+      let v = vEl ? vEl.textContent : null;
+      if(t==="s") v = sst[+v];
+      else if(t==="inlineStr"){ const is=c.getElementsByTagName("t"); v = is.length? Array.from(is).map(x=>x.textContent).join("") : ""; }
+      else if(t==="b") v = v==="1";
+      else if(t==="e") v = {err:v};
+      else if(t==="str") v = v==null?"":v;
+      else if(v!=null) v = Number(v);
+      if(v==null && !fEl) continue;
+      (grid[row] ||= {})[col] = { v, f: fEl ? fEl.textContent : "", hasF: !!fEl, ref };   // hasF：式がある（共有式も）
+      if(row>maxR) maxR=row; if(col>maxC) maxC=col;
+    }
+    out.push({ name: sh.name, grid, maxR, maxC });
+  }
+  return out;
+}
+
+/* =========================================================
+   2) 掛け置き管理表の解析
+   ========================================================= */
+function parseSheet(sh){
+  const G = (r,c) => (sh.grid[r]||{})[c];
+  const V = (r,c) => { const x=G(r,c); return x? x.v : null; };
+  // 「合計」列（配員行など）→ それより右は品番として読まない
+  let totalCol = sh.maxC + 1;
+  for(let r=1;r<=sh.maxR;r++) for(let c=1;c<=sh.maxC;c++) if(norm(V(r,c))==="合計" && c<totalCol){ totalCol=c; }
+
+  // 「必要時間」行を探す
+  const timeRows = [];
+  for(let r=1;r<=sh.maxR;r++){
+    for(let c=1;c<=Math.min(sh.maxC,6);c++){
+      if(norm(V(r,c)).startsWith("必要時間")){ timeRows.push({r,c}); break; }
+    }
+  }
+  const areas = [], issues = [];
+  timeRows.forEach((tr, i) => {
+    const lc = tr.c, ar = tr.r - 1;
+    const nextR = i+1<timeRows.length ? timeRows[i+1].r - 1 : sh.maxR + 1;
+    const area = norm(V(ar, lc)) || ("(エリア名なし 行" + ar + ")");
+    // ラベル行の特定
+    const find = (test) => { for(let r=tr.r+1;r<nextR;r++){ const s=norm(V(r,lc)); if(s && test(s)) return r; } return null; };
+    const rLimit  = find(s=>s.includes("リミット"));
+    const rHanger = find(s=>s.includes("ハンガー"));
+    const rQty    = find(s=>s.includes("必要数") && !s.includes("台数"));
+    if(!rLimit) issues.push({lv:"ng", area, part:"—", cell:"行"+tr.r, msg:"「リミット時間」行が見つかりません"});
+    const items = [];
+    for(let c=lc+1; c<totalCol; c++){
+      const pc = G(ar,c);
+      if(!pc || pc.v==null || norm(pc.v)==="") continue;
+      const part = typeof pc.v==="object" ? "#ERR" : String(pc.v).trim();
+      const hCell = G(tr.r,c);
+      const it = {
+        area, part, col:c, ref: pc.ref,
+        hours: hCell && typeof hCell.v==="number" ? hCell.v : 0,
+        split: 1,
+        limit: rLimit ? toMinutes(V(rLimit,c)) : null,
+        hanger: rHanger ? V(rHanger,c) : null,
+        qtyRaw: rQty ? V(rQty,c) : null,
+      };
+      // 2分割・3分割：必要時間の式の末尾「/2」「/3」で判定
+      const fm = hCell && hCell.f ? hCell.f.replace(/\s/g,"").match(/\/(\d)\)?$/) : null;
+      if(fm) it.split = +fm[1];
+      if(it.hanger && typeof it.hanger==="object") it.hanger = null;
+      if(typeof it.qtyRaw==="string" && it.qtyRaw.trim()!=="" && !isNaN(+it.qtyRaw)) it.qtyRaw = +it.qtyRaw;
+
+      // --- 異常判定（アンドン） ---
+      const errs = [hCell, rLimit&&G(rLimit,c), rHanger&&G(rHanger,c), rQty&&G(rQty,c)].filter(x=>x && x.v && typeof x.v==="object");
+      if(errs.length) issues.push({lv:"ng", area, part, cell:errs.map(e=>e.ref).join(","), msg:"Excelのエラー値（"+errs.map(e=>e.v.err).join(",")+"）があります"});
+      if(it.limit==null){
+        const raw = rLimit ? V(rLimit,c) : null;
+        issues.push({lv:"ng", area, part, cell: rLimit? idxToCol(c)+rLimit : pc.ref,
+          msg: raw==null||raw==="" ? "リミット時間が空欄 → リミット表に載りません" : "リミット時間が読めません（"+raw+"）→ リミット表に載りません"});
+      }
+      if(!(it.hours>0)) issues.push({lv:"warn", area, part, cell: hCell?hCell.ref:idxToCol(c)+tr.r, msg:"必要時間が0（管理シートに未登録の可能性）"});
+      if(it.hanger==null || norm(it.hanger)==="" || norm(it.hanger)==="0") issues.push({lv:"warn", area, part, cell: rHanger?idxToCol(c)+rHanger:"", msg:"ハンガー種類が空欄／0"});
+      if(!(typeof it.qtyRaw==="number" && it.qtyRaw>0)) issues.push({lv:"warn", area, part, cell: rQty?idxToCol(c)+rQty:"", msg:"日あたり必要数が0／空欄"});
+      items.push(it);
+    }
+    areas.push({ area, items, row: ar });
+  });
+  return { areas, issues, sheet: sh.name };
+}
+
+/* 管理シート（G列「生産リミット時間」がある形）を読む。1行＝1品番。
+   行（作業エリアの代わり）＝メーカー、品番、リミット＝生産リミット時間、必要時間＝付帯作業工数の着荷（当月）、
+   ハンガー＝塗装条件のハンガー、必要数＝日当り数（箱）・素材（当月） */
+function parseKanri(sh, opt){
+  opt = opt || {};
+  const G = (r,c) => (sh.grid[r]||{})[c];
+  const V = (r,c) => { const x=G(r,c); return x? x.v : null; };
+  const K = v => norm(String(v==null?"":v).normalize("NFKC"));
+  let hr=null, limC=null;
+  for(let r=1;r<=Math.min(sh.maxR,20) && !hr;r++) for(let c=1;c<=sh.maxC;c++) if(K(V(r,c))==="生産リミット時間"){ hr=r; limC=c; break; }
+  if(!hr) return null;
+  const findIn = (r, test, from) => { for(let c=from||1;c<=sh.maxC;c++) if(test(K(V(r,c)))) return c; return null; };
+  const partC = findIn(hr, t => t==="品番"), makerC = findIn(hr, t => t==="メーカー");
+  const qtyC = findIn(hr, t => t.indexOf("日当り数(箱)")>=0 && t.indexOf("素材")>=0);
+  const paintC = findIn(hr, t => t==="塗装条件");
+  const hangerC = paintC ? findIn(hr+1, t => t==="ハンガー", paintC) : findIn(hr+1, t => t==="ハンガー");
+  let hourC = null;
+  for(let r=Math.max(1,hr-2);r<=hr && !hourC;r++){ const c0 = findIn(r, t => t.indexOf("付帯作業工数")>=0); if(c0) hourC = findIn(hr+1, t => t==="着荷", c0); }
+  if(!partC || !qtyC || !hourC) return null;
+  const month = +V(hr+1, qtyC) || null;   // 当月（例：11）
+  // 式の計算結果が保存されていないファイル（内示取込ツールから出してExcelで開かずに使ったときなど）のため、
+  // 日当り数・箱数・着荷の時間は、元の数（月産数・稼働日数・収容数・基準時間）からも計算できるようにしておく
+  const monC = findIn(hr, t => t==="月産数");
+  const capC0 = findIn(hr, t => t==="素材"), capC = capC0 ? findIn(hr+1, t => t==="収容数", capC0) : null;
+  let baseC = null;
+  for(let r=Math.max(1,hr-2);r<=hr && !baseC;r++){ const c0 = findIn(r, t => t.indexOf("基準時間")>=0); if(c0) baseC = findIn(hr, t => t==="着荷", c0) || findIn(hr+1, t => t==="着荷", c0); }
+  let days = null;
+  for(let r=1;r<hr && !days;r++){ const c0 = findIn(r, t => t==="稼働日数"); if(!c0) continue;
+    for(let c=c0+1;c<=c0+6;c++) if(+V(r,c)===month){ days = +V(r+1,c) || null; break; } }
+  const daily = r => { const mq = monC ? +V(r,monC) : NaN; return mq>0 && days>0 ? mq/days : null; };
+  let recalc = 0;
+  const byMaker = new Map(), issues = []; let blank = 0, tMin = null, tMax = null;
+  for(let r=hr+2; r<=sh.maxR; r++){
+    const pv = V(r, partC);
+    if(pv==null || norm(pv)===""){ if(++blank>15) break; continue; }
+    blank = 0;
+    const part = String(pv).trim(), area = makerC && norm(V(r,makerC)) ? String(V(r,makerC)).trim() : "(メーカーなし)";
+    const qv = V(r, qtyC);
+    let qtyRaw = typeof qv==="number" ? qv : (qv==null||qv==="" ? null : (isNaN(+qv) ? null : +qv));
+    const dl = daily(r), cap = capC ? +V(r,capC) : NaN;
+    const isF = c => { const x = G(r,c); return !!(x && x.hasF); };   // 式の入ったセルだけ計算し直す（式のない0・空欄はそのまま）
+    if(opt.recalc && isF(qtyC)){ qtyRaw = cap>0 && days>0 ? (dl ? Math.ceil(dl/cap - 1e-9) : 0) : null; recalc++; }   // 出力したばかりの管理シート：式のセルは必ず計算し直す（月産数0なら0。前の月の計算結果は使わない）
+    else if(!(qtyRaw>0) && isF(qtyC) && dl && cap>0){ qtyRaw = Math.ceil(dl/cap - 1e-9); recalc++; }   // 箱数＝日当り数÷収容数（切り上げ）
+    const limRaw = V(r, limC), limit = toMinutes(limRaw);
+    if(limit!=null){ tMin = tMin==null ? limit : Math.min(tMin, limit); tMax = tMax==null ? limit : Math.max(tMax, limit); }   // 表の時刻の範囲（生産なしの行も入れる）
+    if(limit===1440 && !(qtyRaw>0)) continue;   // 0:00 で箱数もない行は生産なし（表は 0:00 まで作る）
+    if(limit==null){
+      if(limRaw!=null && limRaw!=="") issues.push({lv:"ng", area, part, cell:idxToCol(limC)+r, msg:"生産リミット時間が読めません（"+limRaw+"）→ リミット表に載りません"});
+      else if(qtyRaw>0) issues.push({lv:"ng", area, part, cell:idxToCol(limC)+r, msg:"生産リミット時間が空欄（日当り "+qtyRaw+" 箱あり）→ リミット表に載りません"});
+      continue;   // 空欄で数もない品番は生産なしとして読まない
+    }
+    const hv = V(r, hourC), hanger = hangerC ? V(r, hangerC) : null;
+    let hours = typeof hv==="number" ? hv : 0;
+    const base = baseC ? +V(r,baseC) : NaN;
+    if(opt.recalc && isF(hourC)){ hours = base>0 && dl ? base * dl / 3600 : 0; recalc++; }   // 出力したばかりの管理シート：式のセルは必ず計算し直す
+    else if(!(hours>0) && isF(hourC) && dl && base>0){ hours = base * dl / 3600; recalc++; }   // 着荷の時間＝基準時間（着荷・秒）×日当り数÷3600
+    const it = { area, part, col:partC, ref:idxToCol(partC)+r, hours, split:1, limit,
+                 hanger: hanger && typeof hanger==="object" ? null : hanger, qtyRaw };
+    if(!(it.hours>0)) issues.push({lv:"warn", area, part, cell:idxToCol(hourC)+r, msg:"必要時間（付帯作業工数・着荷）が0"});
+    if(it.hanger==null || norm(it.hanger)==="" || norm(it.hanger)==="0") issues.push({lv:"warn", area, part, cell: hangerC?idxToCol(hangerC)+r:"", msg:"ハンガーが空欄／0"});
+    if(!(typeof qtyRaw==="number" && qtyRaw>0)) issues.push({lv:"warn", area, part, cell:idxToCol(qtyC)+r, msg:"日当り数（箱）が0／空欄"});
+    if(!byMaker.has(area)) byMaker.set(area, { area, items:[], row:r });
+    byMaker.get(area).items.push(it);
+  }
+  if(recalc && !opt.recalc) issues.unshift({lv:"warn", area:"（全体）", part:"—", cell:"", msg:`式の計算結果が保存されていなかったため、日当り数（箱）・必要時間を月産数・稼働日数（${days}日）・収容数・基準時間からツールで計算しました（${recalc}か所）。気になるときは管理シートをExcelで開いて保存し直してください`});
+  return { areas:[...byMaker.values()], issues, sheet: sh.name, month, rowLabel: "メーカー ＼ リミット時間", timeRange: tMin==null ? null : [tMin, tMax] };
+}
+
+/* =========================================================
+   3) リミット表モデルを作る（画面・Excel共通）
+   ========================================================= */
+function buildModel(p){
+  // リミット時刻の列：データに出てくる時刻＋そのあいだの1時間ごと（あいた時間も列を作る。0:00 があれば 0:00 まで）
+  const used = [...new Set(p.areas.flatMap(a=>a.items.map(i=>i.limit)).filter(m=>m!=null))];
+  const lo = Math.min(...used, p.timeRange ? p.timeRange[0] : Infinity), hi = Math.max(...used, p.timeRange ? p.timeRange[1] : -Infinity);
+  const tset = new Set(used);
+  if(isFinite(lo) && isFinite(hi)) for(let m=Math.ceil(lo/60)*60; m<=hi; m+=60) tset.add(m);
+  const times = [...tset].sort((a,b)=>a-b);
+  const nCol = 1 + times.length*4;
+  const rows = []; const merges = []; const heights = [];
+  const put = (r,c,v,st,extra) => { (rows[r] ||= [])[c] = Object.assign({v, st}, extra||{}); };
+  const merge = (r1,c1,r2,c2) => { if(r1!==r2||c1!==c2) merges.push({r1,c1,r2,c2}); };
+  const gcol = (ti,k) => 2 + ti*4 + k;   // k: 0品番 1必要時間 2ハンガー 3必要数
+
+  // タイトル
+  put(1,1,$("month").value.trim(),"title"); put(1,2,$("title").value.trim(),"title"); merge(1,2,1,Math.min(nCol,12)); heights[1]=36;
+  // 見出し
+  put(3,1,p.rowLabel || "作業エリア ＼ リミット時間","hdr corner"); merge(3,1,4,1);
+  times.forEach((m,ti)=>{ put(3,gcol(ti,0),fmtTime(m),"hdr"); for(let k=1;k<4;k++) put(3,gcol(ti,k),"","hdr"); merge(3,gcol(ti,0),3,gcol(ti,3)); });
+  times.forEach((m,ti)=>["品番","必要時間","ハンガー","必要数"].forEach((h,k)=>put(4,gcol(ti,k),h,"sub")));
+  put(4,1,"","hdr corner");
+  heights[3]=30; heights[4]=24;
+
+  let r = 5;
+  const timeTotal = times.map(()=>({h:0,n:0}));
+  const layout = [];   // 現場用HTMLで並べ替えるための元データ（エリア → 時刻 → 品番の並び）
+  for(const a of p.areas){
+    const byT = times.map(m => a.items.filter(i=>i.limit===m));
+    layout.push({ area:a.area, cols: byT.map((list,ti)=>list.map((it,k)=>({
+      key: a.area+"|"+times[ti]+"|"+it.part+"|"+k, lim: times[ti], part: it.part, hours: fmtHour(it.hours), h: it.hours||0,
+      hanger: it.hanger==null?"":String(it.hanger).replace(/[　]+/g,""), qty: roundQty(it.qtyRaw),
+      sp: it.split>1 ? " split"+Math.min(it.split,3) : "" }))) });
+    const n = Math.max(1, ...byT.map(x=>x.length));
+    for(let k=0;k<n;k++){
+      const last = k===n-1, bb = last ? " bb" : "";
+      put(r+k,1, k===0?a.area:"", "area"+(k===0||last?" bb":""));  // 先頭セルは結合で最下段まで伸びるので太線
+      times.forEach((m,ti)=>{
+        const it = byT[ti][k];
+        const sp = it && it.split>1 ? (" split"+Math.min(it.split,3)) : "";
+        if(it){
+          const key = {key: a.area+"|"+m+"|"+it.part+"|"+k, lim: m};   // 現場用HTMLの「済み」チェック用
+          put(r+k,gcol(ti,0), it.part, "body"+sp+bb, Object.assign({pk:true}, key));
+          put(r+k,gcol(ti,1), fmtHour(it.hours), "body"+sp+bb, key);
+          put(r+k,gcol(ti,2), it.hanger==null?"":String(it.hanger).replace(/[　]+/g,""), "body"+bb, key);
+          put(r+k,gcol(ti,3), roundQty(it.qtyRaw), "body"+bb, Object.assign({num:true}, key));
+          timeTotal[ti].h += it.hours||0; timeTotal[ti].n++;
+        }else{
+          for(let q=0;q<4;q++) put(r+k,gcol(ti,q),"", "body"+bb);
+        }
+      });
+      heights[r+k]=36;
+    }
+    merge(r,1,r+n-1,1);
+    r += n;
+  }
+  // 時刻別合計（山積み）
+  put(r,1,"時刻別 合計","total");
+  times.forEach((m,ti)=>{
+    put(r,gcol(ti,0), "計 "+(Math.round(timeTotal[ti].h*10)/10).toFixed(1)+"h（"+timeTotal[ti].n+"品番）","total");
+    for(let k=1;k<4;k++) put(r,gcol(ti,k),"","total");
+    merge(r,gcol(ti,0),r,gcol(ti,3));
+  });
+  heights[r]=26;
+  const totalH = timeTotal.reduce((s,x)=>s+x.h,0);
+  const wh = Math.max(1, +$("workh").value || 8);
+  r += 1;
+  put(r,1,"(0.0h)・・・0.1ｈ未満　／　黄色：2分割　薄黄：3分割　／　必要工数 "+totalH.toFixed(1)+"h ÷ "+wh+"h ＝ 必要人員 "+Math.ceil(totalH/wh - 1e-9)+"人","note");
+  merge(r,1,r,Math.min(nCol,16));
+  return { rows, merges, heights, nCol, nRow:r, times, timeTotal, totalH, wh, layout };
+}
+
+/* ---------- 画面に表を描く ---------- */
+function renderTable(M){ $("lt").innerHTML = tableHtml(M, false); }
+/* field=true のときは、品番のセルに「済み」チェック用の印（data-k）を付ける */
+function tableHtml(M, field){
+  const covered = new Set(), span = {};
+  for(const g of M.merges){
+    span[g.r1+","+g.c1] = {rs:g.r2-g.r1+1, cs:g.c2-g.c1+1};
+    for(let r=g.r1;r<=g.r2;r++) for(let c=g.c1;c<=g.c2;c++) if(r!==g.r1||c!==g.c1) covered.add(r+","+c);
+  }
+  let h = "";
+  for(let r=1;r<=M.nRow;r++){
+    h += field && r>=5 && r<=M.nRow-2 ? '<tr data-body="1">' : "<tr>";   // 現場用HTMLでは作業エリアの行を作り直す
+    for(let c=1;c<=M.nCol;c++){
+      if(covered.has(r+","+c)) continue;
+      const cell = (M.rows[r]||[])[c];
+      const sp = span[r+","+c];
+      const attr = sp ? (sp.rs>1?` rowspan="${sp.rs}"`:"")+(sp.cs>1?` colspan="${sp.cs}"`:"") : "";
+      if(!cell){ h += `<td class="blank"${attr}></td>`; continue; }
+      const fk = field && cell.key ? ` data-k="${esc(cell.key)}" data-lim="${cell.lim}"` : "";
+      const st = cell.st + (field && cell.pk ? " pk" : "");
+      h += `<td class="${st}"${attr}${fk}>${cell.v==null?"":esc(cell.v)}</td>`;
+    }
+    h += "</tr>";
+  }
+  return h;
+}
+
+/* ---------- 異常リスト・KPI・山積み ---------- */
+function renderSide(p, M){
+  const ng = p.issues.filter(x=>x.lv==="ng"), warn = p.issues.filter(x=>x.lv==="warn");
+  const nItems = p.areas.reduce((s,a)=>s+a.items.length,0);
+  const placed = p.areas.reduce((s,a)=>s+a.items.filter(i=>i.limit!=null).length,0);
+  $("kpis").innerHTML = [
+    ["読込シート", esc(p.sheet)], ["作業エリア", p.areas.length], ["品番（のべ）", nItems],
+    ["表に載った品番", placed], ["リミット時刻", M.times.length],
+    ["必要工数", M.totalH.toFixed(1)+"h"], ["必要人員", Math.ceil(M.totalH/M.wh-1e-9)+"人"],
+    ["NG", `<span style="color:${ng.length?'var(--ng)':'var(--ok)'}">${ng.length}</span>`],
+    ["注意", `<span style="color:${warn.length?'var(--warn)':'var(--ok)'}">${warn.length}</span>`],
+  ].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+
+  if(!p.issues.length){
+    $("issues").innerHTML = `<div style="color:var(--ok);font-weight:bold">異常なし（全品番がリミット表に載っています）</div>`;
+  }else{
+    const list = [...ng, ...warn];  // NGを先頭に
+    $("issues").innerHTML = `<table class="issues"><tr><th>判定</th><th>エリア</th><th>品番</th><th>セル</th><th>内容</th></tr>` +
+      list.map(x=>`<tr class="${x.lv}"><td><span class="tag ${x.lv}">${x.lv==="ng"?"NG":"注意"}</span></td><td>${esc(x.area)}</td><td>${esc(x.part)}</td><td>${esc(x.cell)}</td><td>${esc(x.msg)}</td></tr>`).join("") + "</table>";
+  }
+  const max = Math.max(0.0001, ...M.timeTotal.map(t=>t.h));
+  $("yama").innerHTML = M.times.map((m,i)=>{
+    const t = M.timeTotal[i]; const peak = t.h===max;
+    return `<div><b>${fmtTime(m)}</b></div><div><div class="bar${peak?' peak':''}" style="width:${(t.h/max*100).toFixed(1)}%"></div></div><div>${t.h.toFixed(1)}h／${t.n}品番</div>`;
+  }).join("");
+
+  // ステータス（アンドン）
+  const st = $("status");
+  if(ng.length){ st.className="ng"; st.textContent = `■ NG ${ng.length}件：リミット表に載らない品番があります。下のリストを確認してください（Excel出力は確認チェック後に可能）`; }
+  else if(warn.length){ st.className="warn"; st.textContent = `▲ 注意 ${warn.length}件：表は作成できました。0や空欄の項目を確認してください`; }
+  else { st.className="ok"; st.textContent = `● OK：${placed}品番をリミット表に展開しました`; }
+  $("ackRow").classList.toggle("hidden", !ng.length);
+  $("ack").checked = false;
+  updateButtons();
+}
+function updateButtons(){
+  const hasNg = parsed && parsed.issues.some(x=>x.lv==="ng");
+  const ok = !!model && (!hasNg || $("ack").checked);
+  $("btnXlsx").disabled = !ok; $("btnHtml").disabled = !ok; $("btnPrint").disabled = !model;
+}
+
+function refresh(){
+  if(!parsed) return;
+  model = buildModel(parsed);
+  renderTable(model); renderSide(parsed, model);
+  $("result").classList.remove("hidden");
+}
+
+/* =========================================================
+   4) Excel(.xlsx) 書き出し（書式付き・結合・A3横1ページ）
+   ========================================================= */
+function makeStyles(){
+  const fonts=[], fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'], borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'], xfs=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+  const idx = (arr, s) => { let i=arr.indexOf(s); if(i<0){ arr.push(s); i=arr.length-1; } return i; };
+  const font = (sz,b,color) => idx(fonts, `<font>${b?'<b/>':''}<sz val="${sz}"/>${color?`<color rgb="${color}"/>`:''}<name val="${CFG.font}"/><family val="3"/><charset val="128"/></font>`);
+  font(11,false);
+  const cache = {};
+  function xf(st){
+    if(cache[st]!=null) return cache[st];
+    const has = k => (" "+st+" ").includes(" "+k+" ");
+    let sz=11,b=false,color=null,fill=null,border=true,h="center",wrap=true;
+    if(has("title")){ sz=24;b=true;border=false;h="left";wrap=false; }
+    if(has("hdr")){ b=true;color="FFFFFFFF";fill=CFG.headerFill; sz=has("corner")?11:14; }
+    if(has("sub")){ b=true;fill=CFG.subFill; }
+    if(has("area")){ sz=18;b=true; }
+    if(has("split2")) fill=CFG.splitFill[2];
+    if(has("split3")) fill=CFG.splitFill[3];
+    if(has("total")){ b=true;fill=CFG.totalFill; }
+    if(has("note")){ border=false;h="left";wrap=false; }
+    const fId = font(sz,b,color);
+    const flId = fill ? idx(fills, `<fill><patternFill patternType="solid"><fgColor rgb="${fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0;
+    const bot = has("bb") ? "medium" : "thin";
+    const bId = border ? idx(borders, `<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="${bot}"><color auto="1"/></bottom><diagonal/></border>`) : 0;
+    xfs.push(`<xf numFmtId="0" fontId="${fId}" fillId="${flId}" borderId="${bId}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${h}" vertical="center"${wrap?' wrapText="1"':''}/></xf>`);
+    return cache[st] = xfs.length-1;
+  }
+  const xml = () => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="${fonts.length}">${fonts.join("")}</fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="${borders.length}">${borders.join("")}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="標準" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return { xf, xml };
+}
+
+async function exportXlsx(){
+  const M = model; const S = makeStyles();
+  // 結合範囲内のセルにも罫線を付けるため、空セルを補完
+  for(const g of M.merges){
+    const base = M.rows[g.r1][g.c1];
+    for(let r=g.r1;r<=g.r2;r++) for(let c=g.c1;c<=g.c2;c++){
+      (M.rows[r] ||= []);
+      if(!M.rows[r][c]) M.rows[r][c] = {v:"", st: base.st};
+    }
+  }
+  // 列幅
+  const W = CFG.colW;
+  let cols = `<col min="1" max="1" width="${W.A}" customWidth="1"/>`;
+  M.times.forEach((m,ti)=>{ const b=2+ti*4; [W.part,W.time,W.hanger,W.qty].forEach((w,k)=>cols+=`<col min="${b+k}" max="${b+k}" width="${w}" customWidth="1"/>`); });
+  // 行
+  let rowsXml = "";
+  for(let r=1;r<=M.nRow;r++){
+    const row = M.rows[r]; if(!row && !M.heights[r]) continue;
+    rowsXml += `<row r="${r}"${M.heights[r]?` ht="${M.heights[r]}" customHeight="1"`:""}>`;
+    if(row) for(let c=1;c<row.length;c++){
+      const cell=row[c]; if(!cell) continue;
+      const ref = idxToCol(c)+r, s = S.xf(cell.st);
+      if(cell.num && typeof cell.v==="number") rowsXml += `<c r="${ref}" s="${s}"><v>${cell.v}</v></c>`;
+      else if(cell.v==null || cell.v==="") rowsXml += `<c r="${ref}" s="${s}"/>`;
+      else rowsXml += `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(cell.v)}</t></is></c>`;
+    }
+    rowsXml += `</row>`;
+  }
+  const mergesXml = M.merges.length ? `<mergeCells count="${M.merges.length}">${M.merges.map(g=>`<mergeCell ref="${idxToCol(g.c1)+g.r1}:${idxToCol(g.c2)+g.r2}"/>`).join("")}</mergeCells>` : "";
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${idxToCol(M.nCol)+M.nRow}"/><sheetViews><sheetView tabSelected="1" zoomScale="70" workbookViewId="0"><pane xSplit="1" ySplit="4" topLeftCell="B5" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${cols}</cols><sheetData>${rowsXml}</sheetData>${mergesXml}<printOptions horizontalCentered="1"/><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="${$("paper").value}" orientation="landscape" fitToWidth="1" fitToHeight="${$("fit").value==="width"?0:1}"/></worksheet>`;
+
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`);
+  zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  zip.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="リミット表" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">'リミット表'!$A$1:$${idxToCol(M.nCol)}$${M.nRow}</definedName>${$("fit").value==="width"?`<definedName name="_xlnm.Print_Titles" localSheetId="0">'リミット表'!$3:$4</definedName>`:""}</definedNames></workbook>`);
+  zip.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+  zip.file("xl/worksheets/sheet1.xml", sheet);
+  zip.file("xl/styles.xml", S.xml());
+  const blob = await zip.generateAsync({type:"blob", mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", compression:"DEFLATE"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "リミット表_" + ($("month").value.trim()||"") + ".xlsx";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+
+/* =========================================================
+   4b) 現場用HTML（タブレットで開き、品番をタップして「済み」を付ける）
+   - 1ファイルで完結・ネット不要。済みの記録はその端末のブラウザに日付ごとに保存
+   ========================================================= */
+const FIELD_CSS = `
+:root{--navy:#1F4E78;--navy2:#D9E1F2;--ok:#1e8e3e;--okbg:#e6f4ea;--ng:#d93025;--ngbg:#fce8e6;--line:#d5dbe5;--sub:#5b6577;--split2:#FFFF00;--split3:#FFF2CC}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f9;color:#1d2330;font-family:"Yu Gothic UI","游ゴシック","Meiryo",sans-serif;font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}
+.prog{flex:1;min-width:240px}
+.prog .txt{font-size:18px;font-weight:bold}
+.prog .bar{height:14px;background:rgba(255,255,255,.3);border-radius:7px;overflow:hidden;margin-top:4px}
+.prog .bar div{height:100%;background:#7ee08f;width:0;transition:width .3s}
+.clock{font-size:22px;font-weight:bold;font-variant-numeric:tabular-nums}
+header button{font-family:inherit;font-size:14px;padding:8px 12px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}
+.chip{border-radius:8px;padding:6px 12px;font-weight:bold;background:#fff;border:2px solid var(--line)}
+.chip.all{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.chip.late{background:var(--ngbg);border-color:var(--ng);color:var(--ng)}
+.help{padding:0 16px 8px;color:var(--sub);font-size:13px}
+.zoom{display:inline-flex;align-items:center;gap:4px}
+.zoom button{min-width:40px;font-size:18px!important;font-weight:bold;padding:6px 10px!important}
+#zLbl{min-width:48px;text-align:center;font-weight:bold}
+#zbox{overflow:hidden}
+table.lt{transform-origin:0 0;width:-webkit-max-content;width:max-content}   /* 拡大・縮小しても表の幅が変わらないように */
+.nojs{margin:10px 16px;padding:12px 14px;border:2px solid var(--ng);background:var(--ngbg);color:var(--ng);font-weight:bold;border-radius:8px}
+.wrap{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;margin:0 16px 16px;border:1px solid var(--line);border-radius:8px;background:#fff}
+table.lt{border-collapse:collapse;font-size:14px;white-space:nowrap}
+table.lt td{border:1px solid #9aa5b5;padding:6px 8px;text-align:center;vertical-align:middle;min-width:44px}
+table.lt td.title{font-size:22px;font-weight:bold;border:none;text-align:left}
+table.lt td.blank{border:none}
+table.lt td.hdr{background:var(--navy);color:#fff;font-weight:bold;font-size:15px}
+table.lt td.sub{background:var(--navy2);font-weight:bold}
+table.lt td.area{font-size:20px;font-weight:bold;background:#f7f9fc}
+table.lt td.split2{background:var(--split2)}
+table.lt td.split3{background:var(--split3)}
+table.lt td.total{background:#f2f2f2;font-weight:bold}
+table.lt td.note{border:none;text-align:left;color:#333}
+table.lt td.bb{border-bottom:3px solid #333}
+table.lt td.hdr.corner{white-space:normal;min-width:120px}
+table.lt td[data-k]{cursor:pointer;-webkit-tap-highlight-color:rgba(31,78,120,.2);user-select:none}
+table.lt td.pk{font-weight:bold;font-size:16px;text-decoration:underline dotted #8aa4c4}
+table.lt td.late{background:var(--ngbg)!important;color:var(--ng)}
+table.lt td.done{background:#d9d9d9!important;color:#777}
+table.lt td.pk.done{text-decoration:line-through}
+table.lt td.dragging{opacity:.35}
+table.lt td.ins-before{box-shadow:inset 0 4px 0 #1a73e8}
+table.lt td.ins-after{box-shadow:inset 0 -4px 0 #1a73e8}
+table.lt td[data-k]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+body.drag-on{user-select:none;-webkit-user-select:none}
+#trash{display:none;position:fixed;z-index:15;left:50%;bottom:18px;transform:translateX(-50%);align-items:center;gap:10px;padding:14px 26px;border-radius:40px;background:#fff;border:3px dashed var(--ng);color:var(--ng);font-size:30px;font-weight:bold;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#trash span{font-size:15px}
+body.drag-on #trash{display:flex}
+#trash.over{background:var(--ng);color:#fff;border-style:solid;transform:translateX(-50%) scale(1.12)}
+#ghost.del{background:var(--ng)}
+#addDlg,#spDlg,#rmDlg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;background:rgba(0,0,0,.4);align-items:center;justify-content:center}
+#addDlg .box,#spDlg .box,#rmDlg .box{background:#fff;border-radius:10px;min-width:320px;max-width:90vw;max-height:80vh;overflow:auto;padding:14px 16px}
+#addDlg .hd,#spDlg .hd,#rmDlg .hd{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:17px;margin-bottom:8px}
+.rmRow{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rmRow span{flex:1;color:var(--sub)}
+.spBtns{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.spBtns button{font-size:20px!important;padding:12px 22px!important;font-weight:bold}
+.spNote{color:var(--sub);font-size:13px;margin-top:6px;max-width:420px}
+.pc{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;background:var(--navy);color:#fff;font-size:12px;text-decoration:none}
+table.lt td.split4{background:#FCE4D6}
+.fl{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--sub);margin:8px 0}
+.fl input{font-family:inherit;font-size:20px;padding:8px 10px;border:2px solid var(--line);border-radius:6px;min-width:280px}
+.fMsg{color:var(--ng);font-weight:bold;min-height:20px}
+.fBtns{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.fBtns button{font-size:17px!important;padding:10px 20px!important}
+.fBtns button.ok{background:var(--navy)!important;color:#fff!important}
+table.lt td.hand{background:#e8f0fe;color:#1a4fa0}
+.hb{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;background:#1a73e8;color:#fff;font-size:11px;text-decoration:none}
+table.lt td.body:not([data-k]){cursor:pointer}
+#addDlg button,#spDlg button,#rmDlg button{font-family:inherit;font-size:15px;padding:8px 14px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+#ghost{display:none;position:fixed;z-index:20;pointer-events:none;background:#1a73e8;color:#fff;font-weight:bold;font-size:16px;padding:8px 14px;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.stamp{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--ok);color:#fff;font-size:12px;text-decoration:none}
+@media print{
+  @page{size:A3 landscape;margin:8mm}
+  body{background:#fff} header{position:static} header button,.help,#ghost,.nojs,#trash,#rmDlg,#spDlg,#addDlg{display:none!important}
+  .wrap{border:none;overflow:visible;margin:0}
+  #zbox{width:auto!important;height:auto!important;overflow:visible} table.lt{transform:none!important}
+  table.lt{font-size:11px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`;
+
+/* 現場用HTMLの中で動くプログラム（この関数の中身がそのままファイルに入る） */
+function fieldApp(){
+  const D = JSON.parse(document.getElementById("limit-data").textContent);
+  const pad = n => (n<10 ? "0" : "") + n;   // 古いタブレットのブラウザでも動く書き方にしている
+  const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const today = () => { const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+  const fmt = m => Math.floor(m/60) + ":" + pad(m%60);
+  const get = (k, def) => { try{ return JSON.parse(localStorage.getItem(k)) || def; }catch(e){ return def; } };
+  const put = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ alert("この端末では記録を保存できません（プライベートモードなど）。画面を閉じると消えます"); } };
+  const doneKey  = () => "limitDone:" + D.id + ":" + today();   // 済み：日付が変わると、新しい日の記録になる
+  const orderKey = "limitOrder:" + D.id;                         // 並び順・外した品番：次の日も使う
+
+  /* ---------- 並び（エリア → 時刻 → 品番の順） ---------- */
+  const layoutItems = {}; D.layout.forEach(a => a.cols.forEach(col => col.forEach(it => layoutItems[it.key] = it)));
+  let added = {};     // 突発で手入力した品番：キー → {part, h, hanger, qty, ai, ti}（ゴミ箱に入れるまで残る）
+  let baseItems = {};
+  function handItem(k){
+    const a = added[k], h = +a.h || 0;
+    return { key: k, lim: D.times[a.ti], part: a.part, h: h, hours: "(" + h.toFixed(1) + "h)", hanger: a.hanger || "",
+             qty: a.qty === "" || a.qty == null ? "" : +a.qty, sp: "", hand: true };
+  }
+  function syncBase(){ baseItems = Object.assign({}, layoutItems); Object.keys(added).forEach(k => baseItems[k] = handItem(k)); }
+  // 元の並び（手入力した品番は、入れたエリア・時刻の最後）
+  const original = () => {
+    const o = D.layout.map(a => a.cols.map(col => col.map(it => it.key)));
+    Object.keys(added).forEach(k => { const a = added[k]; if(o[a.ai] && o[a.ai][a.ti]) o[a.ai][a.ti].push(k); });
+    return o;
+  };
+  let removed = [];   // ゴミ箱に入れた（外した）品番
+  let splits = {};    // 分割した品番：元の品番 → 分割数（2〜4）
+  let items = {}, keys = [];   // keys：表に並べる単位（分割した品番は「1/2」「2/2」…の札）
+  // 分割した札：必要時間は0.1h単位、必要数は1単位で繰り上げ（0.1h未満は0.1h）
+  function pieceOf(it, i, n){
+    const h = it.h > 0 ? Math.max(0.1, Math.ceil(it.h / n * 10 - 1e-9) / 10) : 0;
+    return { key: it.key + "#" + i + "/" + n, base: it.key, piece: i + "/" + n, lim: it.lim, part: it.part,
+             h: h, hours: "(" + h.toFixed(1) + "h)", hanger: it.hanger,
+             qty: typeof it.qty === "number" ? Math.ceil(it.qty / n - 1e-9) : it.qty, sp: " split" + n, hand: it.hand };
+  }
+  const unitsOf = k => splits[k] ? Array.from({length: splits[k]}, (x,i) => baseItems[k].key + "#" + (i+1) + "/" + splits[k]) : [k];
+  function rebuildItems(){
+    items = Object.assign({}, baseItems); keys = [];
+    Object.keys(baseItems).forEach(k => {
+      const n = splits[k];
+      if(n) for(let i=1;i<=n;i++){ const pc = pieceOf(baseItems[k], i, n); items[pc.key] = pc; }
+      unitsOf(k).forEach(u => keys.push(u));
+    });
+  }
+  const baseOf = k => items[k] && items[k].base || k;
+  const label = k => items[k].part + (items[k].piece ? "（" + items[k].piece + "）" : "");
+  function loadOrder(){
+    const saved = get(orderKey, null), base = original();
+    const old = !saved || Array.isArray(saved);   // 前の形（並びだけ）の記録も読める
+    const so = saved ? (old ? saved : saved.order) : null;
+    added = {}; const ad = !old && saved.added || {};
+    Object.keys(ad).forEach(k => { const a = ad[k]; if(a && a.part && D.layout[a.ai] && a.ti >= 0 && a.ti < D.times.length) added[k] = a; });
+    syncBase();
+    splits = {}; const sp = !old && saved.splits || {};
+    Object.keys(sp).forEach(k => { if(baseItems[k] && sp[k] >= 2 && sp[k] <= 4) splits[k] = sp[k]; });
+    rebuildItems();
+    const isUnit = new Set(keys);
+    removed = (!old && saved.removed || []).filter(k => isUnit.has(k));
+    const used = new Set(removed);
+    const ord = (so && so.length === base.length ? so : base.map(() => []))
+      .map(cols => (cols||[]).map(list => (list||[]).filter(k => isUnit.has(k) && !used.has(k) && used.add(k))));
+    // 保存した並びにない品番（表を作り直して増えたもの・分割した札など）は元の場所の最後へ
+    base.forEach((cols,ai) => cols.forEach((list,ti) => list.forEach(bk => unitsOf(bk).forEach(k => {
+      if(used.has(k)) return;
+      if(!ord[ai]) ord[ai] = []; if(!ord[ai][ti]) ord[ai][ti] = [];
+      ord[ai][ti].push(k); used.add(k);
+    }))));
+    return ord;
+  }
+  let order = loadOrder();
+  let done = get(doneKey(), {});
+  const saveOrder = () => put(orderKey, { order: order, removed: removed, splits: splits, added: added });
+  const active = () => keys.filter(k => removed.indexOf(k) < 0);   // 表に出ている品番
+
+  /* ---------- 作業エリアの行を作る ---------- */
+  const bodyRows = [...document.querySelectorAll("tr[data-body]")];
+  const tbody = bodyRows.length ? bodyRows[0].parentNode : document.querySelector("table.lt");
+  const anchor = bodyRows.length ? bodyRows[bodyRows.length-1].nextElementSibling : null;
+  bodyRows.forEach(tr => tr.remove());
+  let rowsNow = [];
+  const limOf = {};   // 今の並びでのリミット時刻（別の時刻の列へ動かしたら、その列の時刻になる）
+  const totalCells = (() => { const tr=[...document.querySelectorAll("tr")].find(t=>t.querySelector("td.total")); return tr ? [...tr.querySelectorAll("td.total")].slice(1) : []; })();
+  const noteCell = document.querySelector("td.note"), noteText = noteCell ? noteCell.textContent : "";
+  function build(){
+    rowsNow.forEach(tr => tr.remove()); rowsNow = [];
+    Object.keys(limOf).forEach(k => delete limOf[k]);
+    order.forEach(cols => cols.forEach((list,ti) => (list||[]).forEach(k => limOf[k] = D.times[ti])));
+    // 時刻別 合計（必要時間・品番数）も今の並びで数え直す（外した品番は数えない）
+    D.times.forEach((m,ti) => { if(!totalCells[ti]) return;
+      const ks = active().filter(k=>limOf[k]===m), h = ks.reduce((s,k)=>s+items[k].h,0);
+      totalCells[ti].textContent = "計 " + (Math.round(h*10)/10).toFixed(1) + "h（" + ks.length + "品番）"; });
+    // 下の注記「必要工数 ○h ÷ ○h ＝ 必要人員 ○人」も、外した品番を除いて数え直す
+    if(noteCell){ const H = active().reduce((s,k)=>s+items[k].h,0);
+      noteCell.textContent = noteText.replace(/必要工数 [\d.]+h ÷ ([\d.]+)h ＝ 必要人員 \d+人/, (m0,wh) => "必要工数 " + H.toFixed(1) + "h ÷ " + wh + "h ＝ 必要人員 " + Math.ceil(H/(+wh) - 1e-9) + "人"); }
+    D.layout.forEach((a, ai) => {
+      const cols = order[ai] || [];
+      const n = Math.max(1, ...D.times.map((m,ti) => (cols[ti]||[]).length));
+      for(let i=0;i<n;i++){
+        const last = i===n-1, bb = last ? " bb" : "";
+        let h = i===0 ? `<td class="area bb" rowspan="${n}">${esc(a.area)}</td>` : "";
+        D.times.forEach((m, ti) => {
+          const k = (cols[ti]||[])[i], it = k && items[k];
+          const at = `data-a="${ai}" data-t="${ti}" data-i="${i}"`;
+          if(it){
+            const kk = `${at} data-k="${esc(k)}"`, hd = it.hand ? " hand" : "";   // 手入力した品番は青
+            h += `<td class="body pk${it.sp}${hd}${bb}" ${kk}>${esc(it.part)}</td><td class="body${it.sp}${hd}${bb}" ${kk}>${esc(it.hours)}</td>`
+               + `<td class="body${hd}${bb}" ${kk}>${esc(it.hanger)}</td><td class="body${hd}${bb}" ${kk}>${esc(it.qty)}</td>`;
+          }else{
+            for(let q=0;q<4;q++) h += `<td class="body${bb}" ${at}></td>`;
+          }
+        });
+        const tr = document.createElement("tr"); tr.innerHTML = h;
+        tbody.insertBefore(tr, anchor); rowsNow.push(tr);
+      }
+    });
+    render(); applyZoom();   // 行の数が変わると表の大きさも変わる
+  }
+
+  /* ---------- 済み・遅れ・進捗の表示 ---------- */
+  function render(){
+    const now = new Date(), nowM = now.getHours()*60 + now.getMinutes();
+    document.getElementById("clock").textContent = now.getHours() + ":" + pad(now.getMinutes());
+    document.getElementById("date").textContent = today().replace(/-/g,"/");
+    document.querySelectorAll("td[data-k]").forEach(td => {
+      const k = td.dataset.k, isDone = !!done[k];
+      td.classList.toggle("done", isDone);
+      td.classList.toggle("late", !isDone && nowM > limOf[k]);
+      if(td.classList.contains("pk")){
+        td.textContent = items[k].part;
+        if(items[k].piece){ const s=document.createElement("span"); s.className="pc"; s.textContent=items[k].piece; td.appendChild(s); }
+        if(items[k].hand){ const s=document.createElement("span"); s.className="hb"; s.textContent="手入力"; td.appendChild(s); }
+        if(isDone){ const s=document.createElement("span"); s.className="stamp"; s.textContent="済 "+done[k]; td.appendChild(s); }
+      }
+    });
+    const ak = active();
+    const n = ak.filter(k=>done[k]).length, all = ak.length, pct = all ? Math.round(n/all*100) : 0;
+    document.getElementById("progTxt").textContent = `済み ${n} ／ ${all} 品番（${pct}%）` + (n===all && all ? "　全部完了！" : "");
+    document.getElementById("progBar").style.width = pct + "%";
+    document.getElementById("chips").innerHTML = D.times.map(m => {
+      const ks = ak.filter(k=>limOf[k]===m), d = ks.filter(k=>done[k]).length;
+      if(!ks.length) return "";
+      const cls = d===ks.length ? "all" : (nowM > m ? "late" : "");
+      return `<span class="chip ${cls}">${fmt(m)}　${d}/${ks.length}${d===ks.length?" ✓":(nowM>m?" 遅れ":"")}</span>`;
+    }).join("");
+    const rb = document.getElementById("btnRemoved");
+    rb.style.display = removed.length ? "" : "none"; rb.textContent = "外した品番（" + removed.length + "）";
+  }
+
+  /* ---------- タップ：済み／取り消し ---------- */
+  const table = document.querySelector("table.lt");
+  let justDragged = false;
+  table.addEventListener("click", e => {
+    if(justDragged){ justDragged = false; return; }
+    const td = e.target.closest("td[data-k]");
+    if(!td){ const em = e.target.closest("td[data-a]"); if(em) openForm({ ai: +em.dataset.a, ti: +em.dataset.t }); return; }   // 空いた欄 → 手入力
+    const k = td.dataset.k, part = label(k);
+    done = get(doneKey(), {});
+    if(done[k]){ if(!confirm(`「${part}」の済みを取り消しますか？`)) return; delete done[k]; }
+    else { const d=new Date(); done[k] = d.getHours()+":"+pad(d.getMinutes()); }
+    put(doneKey(), done); render();
+  });
+
+  /* ---------- 長押し → ドラッグで並べ替え（前後・別のエリア・別のリミット時刻の列へ） ---------- */
+  const ghost = document.getElementById("ghost");
+  let press = null, drag = null;
+  const pt = e => e.touches ? e.touches[0] || e.changedTouches[0] : e;
+  function clearMarks(){ document.querySelectorAll(".ins-before,.ins-after,.dragging").forEach(td => td.classList.remove("ins-before","ins-after","dragging")); }
+  function cellsOf(ai, ti, i){ return document.querySelectorAll(`td[data-a="${ai}"][data-t="${ti}"][data-i="${i}"]`); }
+  function start(e){
+    if(e.touches && e.touches.length > 1){ if(press) clearTimeout(press.timer); press = null; return; }   // 2本指は拡大・縮小
+    const td = e.target.closest("td[data-k]"); if(!td) return;
+    const p = pt(e);
+    press = { k: td.dataset.k, x: p.clientX, y: p.clientY, timer: setTimeout(() => begin(td), 450) };
+  }
+  function begin(td){
+    const k = press.k;
+    drag = { k, target: null, x: press.x, y: press.y, moved: false };
+    if(navigator.vibrate) navigator.vibrate(30);
+    cellsOf(td.dataset.a, td.dataset.t, td.dataset.i).forEach(c => c.classList.add("dragging"));
+    ghost.textContent = label(k); ghost.style.display = "block";
+    moveGhost(press.x, press.y);
+    document.body.classList.add("drag-on");
+  }
+  function moveGhost(x, y){ ghost.style.left = (x+12)+"px"; ghost.style.top = (y-36)+"px"; }
+  function move(e){
+    if(!press) return;
+    const p = pt(e);
+    if(!drag){ if(Math.hypot(p.clientX-press.x, p.clientY-press.y) > 10){ clearTimeout(press.timer); press = null; } return; }  // 長押しの前に指が動いたらスクロール
+    e.preventDefault();
+    if(!drag.moved && Math.hypot(p.clientX-drag.x, p.clientY-drag.y) > 10) drag.moved = true;
+    moveGhost(p.clientX, p.clientY);
+    // ゴミ箱の上 → 外す
+    ghost.style.display = "none";
+    const over = document.elementFromPoint(p.clientX, p.clientY);
+    ghost.style.display = "block";
+    const trash = document.getElementById("trash");
+    if(over && over.closest && over.closest("#trash")){
+      trash.classList.add("over"); ghost.classList.add("del");
+      document.querySelectorAll(".ins-before,.ins-after").forEach(td => td.classList.remove("ins-before","ins-after"));
+      drag.target = { trash: true }; return;
+    }
+    trash.classList.remove("over"); ghost.classList.remove("del");
+    // 画面の端に来たら自動でスクロール
+    if(p.clientY < 80) window.scrollBy(0, -12); else if(p.clientY > innerHeight-60) window.scrollBy(0, 12);
+    const wrap = document.querySelector(".wrap"), wr = wrap.getBoundingClientRect();
+    if(p.clientX < wr.left+40) wrap.scrollLeft -= 12; else if(p.clientX > wr.right-40) wrap.scrollLeft += 12;
+    ghost.style.display = "none";
+    const el = document.elementFromPoint(p.clientX, p.clientY);
+    ghost.style.display = "block";
+    document.querySelectorAll(".ins-before,.ins-after").forEach(td => td.classList.remove("ins-before","ins-after"));
+    drag.target = null;
+    const td = el && el.closest("td[data-a]"); if(!td) return;
+    const ai = +td.dataset.a, ti = +td.dataset.t, i = +td.dataset.i;
+    const list = (order[ai] && order[ai][ti]) || [];
+    let pos, mark;
+    if(td.dataset.k){
+      const r = td.getBoundingClientRect(), after = p.clientY > r.top + r.height/2;
+      pos = after ? i+1 : i; mark = after ? "ins-after" : "ins-before";
+      cellsOf(ai, ti, i).forEach(c => c.classList.add(mark));
+    }else{
+      pos = list.length;   // 空いている所 → そのエリアの最後
+      if(list.length) cellsOf(ai, ti, list.length-1).forEach(c => c.classList.add("ins-after"));
+      else cellsOf(ai, ti, i).forEach(c => c.classList.add("ins-before"));
+    }
+    drag.target = { ai, ti, pos };
+  }
+  function end(e){
+    if(press) clearTimeout(press.timer);
+    press = null;
+    if(!drag) return;
+    if(e && e.type === "touchend" && e.cancelable) e.preventDefault();   // 指を離したときの「クリック」が、開いたメニューのボタンを押さないように
+    const d = drag; drag = null; justDragged = true; setTimeout(() => justDragged = false, 400);
+    ghost.style.display = "none"; ghost.classList.remove("del"); document.getElementById("trash").classList.remove("over");
+    document.body.classList.remove("drag-on"); clearMarks();
+    if(!d.moved){ openSplit(d.k); return; }   // 長押しして動かさずに離した → 分割メニュー
+    if(!d.target) return;
+    if(d.target.trash && added[d.k]){
+      if(!confirm(`手入力した「${label(d.k)}」を削除しますか？\n（削除すると元に戻せません）`)) return;
+      order.forEach(cols => cols.forEach(l => { const j = (l||[]).indexOf(d.k); if(j>=0) l.splice(j,1); }));
+      delete added[d.k]; syncBase(); rebuildItems(); saveOrder(); build(); return;
+    }
+    if(d.target.trash){
+      if(!confirm(`「${label(d.k)}」をリミット表から外しますか？\n（生産がないとき用。上の「外した品番」からいつでも戻せます）`)) return;
+      order.forEach(cols => cols.forEach(l => { const j = (l||[]).indexOf(d.k); if(j>=0) l.splice(j,1); }));
+      removed.push(d.k); saveOrder(); build(); return;
+    }
+    // 元の場所から抜いて、新しい場所に入れる（別の時刻の列へ入れたら、その時刻がリミットになる）
+    let from = null;
+    order.forEach((cols,ai) => cols.forEach((l,ti) => { const j = (l||[]).indexOf(d.k); if(j>=0) from = {ai, ti, j}; }));
+    const {ai, ti} = d.target;
+    if(!order[ai]) order[ai] = []; if(!order[ai][ti]) order[ai][ti] = [];
+    const dest = order[ai][ti];
+    let pos = d.target.pos;
+    if(from.ai === ai && from.ti === ti && from.j < pos) pos--;
+    order[from.ai][from.ti].splice(from.j, 1);
+    dest.splice(pos, 0, d.k);
+    saveOrder(); build();
+  }
+  table.addEventListener("touchstart", start, {passive:true});
+  table.addEventListener("mousedown", start);
+  document.addEventListener("touchmove", move, {passive:false});
+  document.addEventListener("mousemove", move);
+  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  document.addEventListener("mouseup", end);
+  table.addEventListener("contextmenu", e => { if(e.target.closest("td[data-k]")) e.preventDefault(); });
+  table.addEventListener("selectstart", e => { if(e.target.closest && e.target.closest("td[data-k]")) e.preventDefault(); });
+  table.addEventListener("dragstart", e => e.preventDefault());
+
+  /* ---------- 分割（1つの品番の生産を2〜4回に分ける） ---------- */
+  const spDlg = document.getElementById("spDlg");
+  let openedAt = 0;   // メニューを開いた直後のボタン押しは受けつけない（長押しの指を離したときの押しまちがい防止）
+  const tooSoon = () => performance.now() - openedAt < 400;
+  function where(k){ let w = null; order.forEach((cols,ai) => cols.forEach((l,ti) => { const j = (l||[]).indexOf(k); if(j >= 0) w = {ai, ti, j}; })); return w; }
+  function openSplit(k){
+    const it = items[k];
+    document.getElementById("spTitle").textContent = label(k);
+    document.getElementById("spBtns").innerHTML = it.piece
+      ? `<button data-un="${esc(k)}">分割をやめる（元の1つに戻す）</button>`
+      : [2,3,4].map(n => `<button data-n="${n}" data-k="${esc(k)}">${n}分割</button>`).join("")
+        + (added[k] ? `<button data-ed="${esc(k)}">内容を直す</button>` : "");
+    document.getElementById("spNote").textContent = it.piece
+      ? "分けた札をまとめて、元の1つに戻します（この札の場所に戻ります）。"
+      : "必要時間と必要数を分割数で割って繰り上げます（必要時間は0.1h単位、必要数は1単位）。分けた札は1つずつ長押しで別の時刻へ動かせます。";
+    spDlg.style.display = "flex"; openedAt = performance.now();
+  }
+  function doSplit(k, n){
+    const w = where(k); if(!w) return;
+    splits[k] = n; rebuildItems();
+    const ps = unitsOf(k);
+    order[w.ai][w.ti].splice(w.j, 1, ...ps);
+    done = get(doneKey(), {});
+    if(done[k]){ ps.forEach(u => done[u] = done[k]); delete done[k]; put(doneKey(), done); }   // 済みだった品番は、分けた札も済み
+    saveOrder(); build();
+  }
+  function unSplit(pk){
+    const bk = baseOf(pk), ps = unitsOf(bk), w = where(pk);
+    done = get(doneKey(), {});
+    const allDone = ps.every(u => done[u]), last = ps.map(u => done[u]).filter(Boolean).sort().pop();
+    ps.forEach(u => delete done[u]); if(allDone && last) done[bk] = last; put(doneKey(), done);
+    ps.forEach(u => { const x = where(u); if(x && u !== pk) order[x.ai][x.ti].splice(x.j, 1); });
+    const at = where(pk);
+    if(at) order[at.ai][at.ti].splice(at.j, 1, bk); else { const b = original(); b.forEach((cols,ai) => cols.forEach((l,ti) => { if(l.indexOf(bk) >= 0) order[ai][ti].push(bk); })); }
+    removed = removed.filter(u => ps.indexOf(u) < 0);
+    delete splits[bk]; rebuildItems(); saveOrder(); build();
+  }
+  document.getElementById("spBtns").addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b || tooSoon()) return;
+    spDlg.style.display = "none";
+    if(b.dataset.un) unSplit(b.dataset.un); else if(b.dataset.ed) openForm({ k: b.dataset.ed }); else doSplit(b.dataset.k, +b.dataset.n);
+  });
+  document.getElementById("spClose").addEventListener("click", () => { if(!tooSoon()) spDlg.style.display = "none"; });
+
+  /* ---------- 突発の品番を手入力（空いた欄をタップ）・内容を直す ---------- */
+  const fDlg = document.getElementById("addDlg"), F = id => document.getElementById(id);
+  let fFor = null;
+  function openForm(t){
+    fFor = t;
+    const a = t.k ? added[t.k] : { part:"", h:"", hanger:"", qty:"", ai:t.ai, ti:t.ti };
+    F("fTitle").textContent = (t.k ? "内容を直す" : "品番を手入力") + "（" + D.layout[a.ai].area + "　" + fmt(D.times[a.ti]) + "）";
+    F("fPart").value = a.part; F("fH").value = a.h; F("fHanger").value = a.hanger; F("fQty").value = a.qty;
+    F("fOk").textContent = t.k ? "直す" : "追加する"; F("fMsg").textContent = "";
+    fDlg.style.display = "flex"; openedAt = performance.now(); setTimeout(() => F("fPart").focus(), 50);
+  }
+  F("fCancel").addEventListener("click", () => { if(!tooSoon()) fDlg.style.display = "none"; });
+  F("fOk").addEventListener("click", () => {
+    if(tooSoon()) return;
+    const part = F("fPart").value.trim(), hs = F("fH").value.trim(), qs = F("fQty").value.trim();
+    // 入れ忘れ・打ちまちがいを止める（ポカヨケ）
+    if(!part){ F("fMsg").textContent = "品番（名称）を入れてください"; F("fPart").focus(); return; }
+    if(hs === "" || isNaN(+hs) || +hs < 0 || +hs > 24){ F("fMsg").textContent = "必要時間を 0〜24 の数で入れてください（例：0.5）"; F("fH").focus(); return; }
+    if(qs !== "" && (isNaN(+qs) || +qs < 0 || Math.floor(+qs) !== +qs)){ F("fMsg").textContent = "必要数は 0 以上の整数で入れてください"; F("fQty").focus(); return; }
+    const rec = { part: part, h: Math.round(+hs*10)/10, hanger: F("fHanger").value.trim(), qty: qs === "" ? "" : +qs };
+    if(fFor.k){ Object.assign(added[fFor.k], rec); }
+    else{
+      const k = "add:" + Date.now().toString(36);
+      added[k] = Object.assign(rec, { ai: fFor.ai, ti: fFor.ti });
+      if(!order[fFor.ai]) order[fFor.ai] = []; if(!order[fFor.ai][fFor.ti]) order[fFor.ai][fFor.ti] = [];
+      order[fFor.ai][fFor.ti].push(k);
+    }
+    fDlg.style.display = "none";
+    syncBase(); rebuildItems(); saveOrder(); build();
+  });
+
+  /* ---------- Excel出力（押したときの画面の表をそのまま .xlsx に） ---------- */
+  // ネットなしで動くよう、Excelファイル（中身はzip）をこのページの中で組み立てる
+  const CRC = (() => { const t = []; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320 ^ (c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+  function crc32(u){ let c = 0xFFFFFFFF; for(let i=0;i<u.length;i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files){   // files: [{name, data(Uint8Array)}]（圧縮なし）
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    files.forEach(f => {
+      const nm = enc.encode(f.name), crc = crc32(f.data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint32(14,crc,true);
+      h.setUint32(18,f.data.length,true); h.setUint32(22,f.data.length,true); h.setUint16(26,nm.length,true);
+      parts.push(new Uint8Array(h.buffer), nm, f.data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint32(16,crc,true);
+      c.setUint32(20,f.data.length,true); c.setUint32(24,f.data.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+      cen.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + f.data.length;
+    });
+    const csize = cen.reduce((s,a)=>s+a.length,0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,csize,true); e.setUint32(16,off,true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  }
+  const xesc = v => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const colName = n => { let s = ""; while(n > 0){ const m = (n-1) % 26; s = String.fromCharCode(65+m) + s; n = Math.floor((n-1)/26); } return s; };
+  function exportXlsx(){
+    // 1) 画面の表をマス目に写す（結合も）
+    const grid = [], merges = [], styles = [], styleIdx = {};
+    const styleOf = td => {   // 見た目の種類（色・太さ・罫線）
+      const c = td.classList, has = x => c.contains(x);
+      const fill = has("hdr") ? "FF1F4E78" : has("done") ? "FFD9D9D9" : has("late") ? "FFFCE8E6" : has("hand") ? "FFE8F0FE"
+                 : has("split2") ? "FFFFFF00" : has("split3") ? "FFFFF2CC" : has("split4") ? "FFFCE4D6"
+                 : has("sub") ? "FFD9E1F2" : has("total") ? "FFF2F2F2" : has("area") ? "FFF7F9FC" : "";
+      const color = has("hdr") ? "FFFFFFFF" : has("done") ? "FF777777" : has("late") ? "FFD93025" : has("hand") ? "FF1A4FA0" : "FF000000";
+      const bold = has("hdr") || has("sub") || has("total") || has("area") || has("title") || has("pk");
+      const size = has("title") ? 18 : has("area") ? 14 : 11;
+      const border = has("title") || has("note") || has("blank") ? "none" : has("bb") ? "bb" : "thin";
+      const align = has("note") || has("title") ? "left" : "center";
+      const key = [fill,color,bold,size,border,align].join("|");
+      if(styleIdx[key] == null){ styleIdx[key] = styles.length + 1; styles.push({fill,color,bold,size,border,align}); }
+      return styleIdx[key];
+    };
+    const textOf = td => {
+      const k = td.dataset.k;
+      if(k && td.classList.contains("pk")){ const it = items[k];
+        return it.part + (it.piece ? "（" + it.piece + "）" : "") + (it.hand ? "［手入力］" : "") + (done[k] ? "　済 " + done[k] : ""); }
+      return td.textContent;
+    };
+    const taken = {};
+    [...table.querySelectorAll("tr")].forEach((tr, ri) => {
+      const r = ri + 1; let c = 1;
+      [...tr.children].forEach(td => {
+        while(taken[r + "," + c]) c++;
+        const rs = +td.getAttribute("rowspan") || 1, cs = +td.getAttribute("colspan") || 1;
+        const st = styleOf(td), txt = td.classList.contains("pk");   // 品番は数字だけでも文字のまま（「0091」の0が消えないように）
+        for(let y=r; y<r+rs; y++) for(let x=c; x<c+cs; x++){ taken[y+","+x] = 1; (grid[y] = grid[y] || [])[x] = { v: (y===r && x===c) ? textOf(td) : "", s: st, txt: txt }; }
+        if(rs > 1 || cs > 1) merges.push(colName(c) + r + ":" + colName(c+cs-1) + (r+rs-1));
+        c += cs;
+      });
+    });
+    const nCol = Math.max(...grid.filter(Boolean).map(r => r.length - 1));
+    // 2) シート
+    let rows = "";
+    grid.forEach((row, r) => { if(!row) return;
+      rows += `<row r="${r}">`;
+      row.forEach((cell, c) => { if(!cell) return; const ref = colName(c) + r, v = cell.v;
+        if(v === "") rows += `<c r="${ref}" s="${cell.s}"/>`;
+        else if(!cell.txt && /^(0|[1-9]\d*)$/.test(v)) rows += `<c r="${ref}" s="${cell.s}"><v>${v}</v></c>`;
+        else rows += `<c r="${ref}" s="${cell.s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`; });
+      rows += `</row>`; });
+    let cols = `<col min="1" max="1" width="24" customWidth="1"/>`;
+    // 品番の列は「済 10:30」「（1/2）」が入るので広め
+    for(let c=2;c<=nCol;c++){ const w = [20,10,14,8][(c-2)%4]; cols += `<col min="${c}" max="${c}" width="${w}" customWidth="1"/>`; }
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>${cols}</cols><sheetData>${rows}</sheetData>${merges.length ? `<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : ""}<pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0.2" footer="0.2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+    // 3) 見た目（スタイル）
+    const fonts = ['<font><sz val="11"/><name val="Yu Gothic UI"/></font>'], fills = ['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'];
+    const borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>',
+      '<border><left style="thin"><color rgb="FF9AA5B5"/></left><right style="thin"><color rgb="FF9AA5B5"/></right><top style="thin"><color rgb="FF9AA5B5"/></top><bottom style="thin"><color rgb="FF9AA5B5"/></bottom><diagonal/></border>',
+      '<border><left style="thin"><color rgb="FF9AA5B5"/></left><right style="thin"><color rgb="FF9AA5B5"/></right><top style="thin"><color rgb="FF9AA5B5"/></top><bottom style="thick"><color rgb="FF333333"/></bottom><diagonal/></border>'];
+    const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+    styles.forEach(st => {
+      fonts.push(`<font>${st.bold?"<b/>":""}<sz val="${st.size}"/><color rgb="${st.color}"/><name val="Yu Gothic UI"/></font>`);
+      let fillId = 0; if(st.fill){ fills.push(`<fill><patternFill patternType="solid"><fgColor rgb="${st.fill}"/><bgColor indexed="64"/></patternFill></fill>`); fillId = fills.length - 1; }
+      const borderId = st.border === "none" ? 0 : st.border === "bb" ? 2 : 1;
+      xfs.push(`<xf numFmtId="0" fontId="${fonts.length-1}" fillId="${fillId}" borderId="${borderId}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${st.align}" vertical="center"/></xf>`);
+    });
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="${fonts.length}">${fonts.join("")}</fonts><fills count="${fills.length}">${fills.join("")}</fills><borders count="${borders.length}">${borders.join("")}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join("")}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const enc = new TextEncoder(), f = (name, text) => ({ name, data: enc.encode(text) });
+    const blob = zip([
+      f("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`),
+      f("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
+      f("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="リミット表" sheetId="1" r:id="rId1"/></sheets></workbook>`),
+      f("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`),
+      f("xl/styles.xml", stylesXml),
+      f("xl/worksheets/sheet1.xml", sheet)
+    ]);
+    const d = new Date(), stamp = d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + "_" + pad(d.getHours()) + pad(d.getMinutes());
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = (document.title.replace(/\s+/g,"_") + "_" + stamp + ".xlsx").replace(/[\\/:*?"<>|]/g,"_");
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  document.getElementById("btnXlsx").addEventListener("click", exportXlsx);
+
+  /* ---------- 表の大きさ（縮小・拡大） ---------- */
+  const wrap = document.getElementById("wrap"), zbox = document.getElementById("zbox");
+  const clampZ = z => Math.max(0.3, Math.min(2, z));
+  let zoom = clampZ(+get("limitZoom", 1) || 1);
+  function applyZoom(){
+    table.style.transform = zoom === 1 ? "" : "scale(" + zoom + ")";
+    zbox.style.width = Math.ceil(table.offsetWidth * zoom) + "px";
+    zbox.style.height = Math.ceil(table.offsetHeight * zoom) + "px";
+    document.getElementById("zLbl").textContent = Math.round(zoom*100) + "%";
+  }
+  function setZoom(z, keep){ zoom = clampZ(z); applyZoom(); if(keep !== false) put("limitZoom", zoom); }
+  document.getElementById("zOut").addEventListener("click", () => setZoom(zoom/1.2));
+  document.getElementById("zIn").addEventListener("click", () => setZoom(zoom*1.2));
+  // 全体：表の全部が画面に入る大きさにする（もう一度押すと100%）
+  document.getElementById("zFit").addEventListener("click", () => {
+    const hd = document.querySelector("header").offsetHeight;
+    const w = (wrap.clientWidth - 4) / table.offsetWidth, h = (innerHeight - hd - 16) / table.offsetHeight;
+    const fit = clampZ(Math.min(w, h, 1));
+    setZoom(Math.abs(zoom - fit) < 0.01 ? 1 : fit);
+    window.scrollTo(0, wrap.getBoundingClientRect().top + window.pageYOffset - hd - 8);
+  });
+  // 2本指で広げる・つまむ
+  let pinch = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  wrap.addEventListener("touchstart", e => { if(e.touches.length === 2){ pinch = { d: dist(e.touches), z: zoom }; } }, {passive:true});
+  wrap.addEventListener("touchmove", e => {
+    if(!pinch || e.touches.length !== 2) return;
+    e.preventDefault();
+    setZoom(pinch.z * dist(e.touches) / pinch.d, false);
+  }, {passive:false});
+  wrap.addEventListener("touchend", e => { if(pinch && e.touches.length < 2){ pinch = null; put("limitZoom", zoom); } });
+
+  /* ---------- ボタン ---------- */
+  document.getElementById("btnReset").addEventListener("click", () => {
+    if(!confirm("今日の済みを全部消して、最初からにしますか？")) return;
+    done = {}; put(doneKey(), done); render();
+  });
+  document.getElementById("btnOrder").addEventListener("click", () => {
+    if(!confirm("並び順・外した品番・分割を、リミット表を作ったときの元の状態に戻しますか？")) return;
+    order = original(); removed = []; splits = {}; rebuildItems(); try{ localStorage.removeItem(orderKey); }catch(e){} build();
+  });
+  // 外した品番の一覧 → 「戻す」で元のエリア・時刻の最後に戻す
+  const dlg = document.getElementById("rmDlg");
+  function showRemoved(){
+    if(!removed.length){ dlg.style.display = "none"; return; }
+    document.getElementById("rmList").innerHTML = removed.map((k,i) => {
+      const it = items[k], a = D.layout.find(x => x.cols.some(c => c.some(y => y.key===baseOf(k))));
+      return `<div class="rmRow"><b>${esc(label(k))}</b><span>${esc(a ? a.area : "")}　${fmt(it.lim)}</span><button data-i="${i}">戻す</button></div>`;
+    }).join("");
+    dlg.style.display = "flex";
+  }
+  document.getElementById("btnRemoved").addEventListener("click", showRemoved);
+  document.getElementById("rmClose").addEventListener("click", () => dlg.style.display = "none");
+  document.getElementById("rmList").addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if(!b) return;
+    const k = removed[+b.dataset.i]; removed.splice(+b.dataset.i, 1);
+    const base = original();
+    base.forEach((cols,ai) => cols.forEach((l,ti) => { if(l.indexOf(baseOf(k)) >= 0){ if(!order[ai]) order[ai] = []; if(!order[ai][ti]) order[ai][ti] = []; order[ai][ti].push(k); } }));
+    saveOrder(); build(); showRemoved();
+  });
+  window.addEventListener("storage", () => { done = get(doneKey(), {}); order = loadOrder(); build(); });
+  build(); applyZoom(); setInterval(render, 30000);
+}
+
+function exportHtml(){
+  const M = model;
+  const month = $("month").value.trim(), title = $("title").value.trim();
+  const keys = M.rows.flat().filter(c=>c && c.pk).map(c=>c.key);
+  // 同じ表を作り直しても済みの記録が引き継がれるよう、月度・表題・品番の並びから印（id）を作る
+  let h = 0; for(const ch of month+"|"+title+"|"+M.times.join(",")+"|"+keys.join(",")) h = (h*31 + ch.charCodeAt(0)) >>> 0;   // 時刻の列が変わったら別の記録にする
+  const data = JSON.stringify({ id: h.toString(36), times: M.times, layout: M.layout }).replace(/</g,"\\u003c");
+  const page = `<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c5221f'/%3E%3Ccircle cx='32' cy='33' r='21' fill='%23fff'/%3E%3Cpath d='M32 19v15l10 6' stroke='%23c5221f' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>${esc(month)} ${esc(title)} リミット表</title><style>${FIELD_CSS}</style></head>
+<body>
+<header>
+  <h1>${esc(month)} ${esc(title)}</h1>
+  <div class="prog"><div class="txt" id="progTxt"></div><div class="bar"><div id="progBar"></div></div></div>
+  <div><div id="date" style="font-size:12px;opacity:.85"></div><div class="clock" id="clock"></div></div>
+  <button id="btnReset">今日の済みをリセット</button>
+  <span class="zoom"><button id="zOut">－</button><span id="zLbl">100%</span><button id="zIn">＋</button><button id="zFit">全体</button></span>
+  <button id="btnRemoved" style="display:none">外した品番</button>
+  <button id="btnOrder">並び順を元に戻す</button>
+  <button id="btnXlsx">Excel出力</button>
+  <button onclick="window.print()">印刷</button>
+</header>
+<div class="chips" id="chips"></div>
+<div id="nojs" class="nojs">■ このページのしくみが動いていません（済み・並べ替えができません）。<br>ファイルのプレビューではなく、<b>Chrome で開いて</b>ください。Chrome で開いてもこの表示が出るときは、Chrome を最新にしてください。<span id="nojsMsg"></span></div>
+<div class="help">作業が終わったら<b>品番をタップ</b>すると「済」が付きます（もう一度タップで取り消し）。赤＝リミット時刻を過ぎて未完了。<br>
+順番を変えるときは<b>品番を長押し</b>して、入れたい所まで動かして指を離します（前後・別のエリア・別の時刻の列へ。青い線の所に入ります。別の時刻の列に入れると、その時刻がリミットになります）。管理表にない突発の品番は、<b>空いた欄をタップ</b>すると手入力できます（青い色と「手入力」の印。ゴミ箱に入れるまで残ります）。1つの品番を2〜4回に分けるときは、<b>長押しして動かさずに指を離す</b>と分割メニューが出ます（色：2分割＝黄色、3分割＝薄黄、4分割＝薄いオレンジ）。生産がない品番は、長押しして下の<b>ゴミ箱</b>まで持っていくと外せます（「外した品番」から戻せます）。いつでも上の<b>Excel出力</b>で、そのときの表（並び・分割・手入力・済み）を Excel で保存できます。表の大きさは上の<b>－／＋／全体</b>か、表を<b>2本指で広げる・つまむ</b>と変えられます。記録はこの端末に残ります。</div>
+<div id="ghost"></div>
+<div id="trash">🗑<span>ここで離すと外す（生産がないとき）</span></div>
+<div id="addDlg"><div class="box"><div class="hd"><span id="fTitle"></span></div>
+  <label class="fl">品番（名称）<input id="fPart" type="text" placeholder="例：12345-67890"></label>
+  <label class="fl">必要時間（h）<input id="fH" type="number" inputmode="decimal" step="0.1" min="0" placeholder="例：0.5"></label>
+  <label class="fl">ハンガー<input id="fHanger" type="text" placeholder="例：4段"></label>
+  <label class="fl">必要数<input id="fQty" type="number" inputmode="numeric" step="1" min="0" placeholder="例：10"></label>
+  <div id="fMsg" class="fMsg"></div>
+  <div class="fBtns"><button id="fCancel">やめる</button><button id="fOk" class="ok">追加する</button></div>
+</div></div>
+<div id="spDlg"><div class="box"><div class="hd"><span id="spTitle"></span><button id="spClose">閉じる</button></div><div id="spBtns" class="spBtns"></div><div id="spNote" class="spNote"></div></div></div>
+<div id="rmDlg"><div class="box"><div class="hd">外した品番　<button id="rmClose">閉じる</button></div><div id="rmList"></div></div></div>
+<div class="wrap" id="wrap"><div id="zbox"><table class="lt">${tableHtml(M, true)}</table></div></div>
+<script type="application/json" id="limit-data">${data}<\/script>
+<script>
+window.onerror = function(m){ var e=document.getElementById("nojsMsg"); if(e) e.textContent = "（エラー：" + m + "）"; var b=document.getElementById("nojs"); if(b) b.style.display="block"; };
+(${fieldApp.toString()})();
+document.getElementById("nojs").style.display = "none";
+<\/script>
+</body></html>`;
+  const blob = new Blob([page], {type:"text/html"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = (month + "_" + title + "_リミット表.html").replace(/[\\/:*?"<>|]/g,"_");
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+
+/* =========================================================
+   5) 画面操作
+   ========================================================= */
+async function handleFile(file){
+  const st = $("status");
+  if(!/\.(xlsx|xlsm)$/i.test(file.name)){
+    st.className="ng"; st.textContent="■ NG：.xlsx / .xlsm のファイルをドロップしてください（"+file.name+"）"; return false;
+  }
+  return loadBook(await file.arrayBuffer(), file.name, {});
+}
+// buf：Excelファイルの中身、opt.recalc：式のセルを必ず計算し直す、opt.auto：「管理シートを出力」から呼ばれた
+async function loadBook(buf, fname, opt){
+  const st = $("status");
+  try{
+    const sheets = await readXlsx(buf);
+    // 「生産リミット時間」の列がある管理シートなら、それを使う（行＝メーカー）
+    let best=null;
+    for(const sh of sheets){ const p = parseKanri(sh, opt); if(p && p.areas.length && (!best || p.areas.length > best.areas.length)) best = p; }
+    if(best && best.month) $("month").value = best.month + "月度";
+    if(!best && opt.auto){
+      st.className="warn"; st.textContent="■ 管理シートは出力しました。ただし、この管理シートには「生産リミット時間」の列（または時刻の入った品番）がないため、リミット表は作れませんでした";
+      $("result").classList.add("hidden"); return false;
+    }
+    // なければ、今までどおり「必要時間」行が一番多いシート（掛け置き管理表データ）を選ぶ
+    if(!best) for(const sh of sheets){ const p = parseSheet(sh); if(!best || p.areas.length > best.areas.length) best = p; }
+    if(!best || !best.areas.length){
+      st.className="ng"; st.textContent="■ NG：「必要時間」の行が見つかりません。掛け置き管理表データのファイルか確認してください"; $("result").classList.add("hidden"); return false;
+    }
+    // 月度：ファイル名に「○月」があれば使う
+    const mm = fname.match(/(\d{1,2})月/); if(mm && !best.month) $("month").value = (+mm[1])+"月度";
+    parsed = best; refresh();
+    if(opt.auto && st.className!=="ng") { const ng = best.issues.filter(x=>x.lv==="ng").length, wn = best.issues.filter(x=>x.lv==="warn").length;
+      if(!ng && !wn){ st.className="ok"; st.textContent="■ 出力した管理シートから、リミット表を作りました（"+fname+"）"; } }
+    return true;
+  }catch(e){
+    console.error(e);
+    st.className="ng"; st.textContent="■ NG：ファイルを読めませんでした（"+e.message+"）。Excelで開いたまま／パスワード付きではないか確認してください";
+    return false;
+  }
+}
+
+const drop = $("drop");
+drop.addEventListener("click", ()=>$("file").click());
+$("file").addEventListener("change", e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); e.target.value=""; });
+// ドロップは、この枠の中に落としたときだけ（枠の外は、上の内示取込のドロップになる）
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev, e=>{ e.preventDefault(); e.stopPropagation(); drop.classList.add("over"); }));
+drop.addEventListener("dragleave", e=>{ if(e.target===drop) drop.classList.remove("over"); });
+drop.addEventListener("drop", e=>{ e.preventDefault(); e.stopPropagation(); drop.classList.remove("over"); const f=e.dataTransfer.files[0]; if(f) handleFile(f); });
+["month","title","round","workh","paper","fit"].forEach(id=>$(id).addEventListener("change", ()=>{ savePrefs(); refresh(); }));
+$("ack").addEventListener("change", updateButtons);
+$("btnXlsx").addEventListener("click", exportXlsx);
+$("btnPrint").addEventListener("click", ()=>{ document.body.classList.add("print-lt"); window.print(); setTimeout(()=>document.body.classList.remove("print-lt"), 500); });
+window.addEventListener("afterprint", ()=>document.body.classList.remove("print-lt"));
+$("btnHtml").addEventListener("click", exportHtml);
+loadPrefs();
+// 内示取込の「管理シートを出力」から使う入口
+window.LT = { load: loadBook, section: document.getElementById("ltSec") };
 })();
 </script>
 <script>/* オフライン保存（Wi-Fiがあれば最新版、なければ最後に開いた版で動く） */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
