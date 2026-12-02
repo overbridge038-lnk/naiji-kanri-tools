@@ -31,6 +31,9 @@
   input,select{font-family:inherit}
   input[type=number].day{font-size:18px;width:80px;padding:6px 8px;border:2px solid var(--line);border-radius:6px;text-align:right}
   input.day.need{border-color:var(--ng);background:var(--ngbg)}
+  input.day.cal{border-color:#7cc392;background:var(--okbg)}
+  .calcap{font-size:11px;white-space:nowrap;min-height:14px}
+  .calcap.cal{color:var(--ok);font-weight:bold} .calcap.hand{color:var(--hand);font-weight:bold} .calcap.none{color:var(--warn);font-weight:bold}
   select.big{font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
   button{font-family:inherit;font-size:15px;font-weight:bold;padding:10px 18px;border-radius:8px;border:none;cursor:pointer}
   .btn-main{background:var(--ok);color:#fff;font-size:17px;padding:12px 22px}
@@ -167,12 +170,12 @@
   </div>
 
   <div class="card" id="setCard">
-    <h2>月度と稼働日数（ここで入力 → 管理シートの稼働日数に書き込み、日当り数＝月産数÷稼働日数）</h2>
+    <h2>月度と稼働日数（トヨタカレンダーから自動で入ります。直すときは数を打ち変える → 管理シートの稼働日数に書き込み、日当り数＝月産数÷稼働日数）</h2>
     <div class="row">
       <label class="f">当月（N月）<select id="month" class="big"></select></label>
-      <label class="f"><span id="dl0">N月</span> 稼働日<input type="number" class="day" id="d0" min="1" max="31"></label>
-      <label class="f"><span id="dl1">N+1月</span> 稼働日<input type="number" class="day" id="d1" min="1" max="31"></label>
-      <label class="f"><span id="dl2">N+2月</span> 稼働日<input type="number" class="day" id="d2" min="1" max="31"></label>
+      <label class="f"><span id="dl0">N月</span> 稼働日<input type="number" class="day" id="d0" min="1" max="31"><span class="calcap" id="dc0"></span></label>
+      <label class="f"><span id="dl1">N+1月</span> 稼働日<input type="number" class="day" id="d1" min="1" max="31"><span class="calcap" id="dc1"></span></label>
+      <label class="f"><span id="dl2">N+2月</span> 稼働日<input type="number" class="day" id="d2" min="1" max="31"><span class="calcap" id="dc2"></span></label>
       <div class="muted" id="dayHint" style="padding-bottom:8px"></div>
       <div style="flex:1"></div>
       <button class="btn-main" id="btnOut" disabled>管理シートを出力（.xlsx）</button>
@@ -1269,9 +1272,64 @@ function renderTable(){
   });
   $("mt").innerHTML = h;
 }
+/* =========================================================
+   トヨタカレンダー（稼働日の自動入力）
+   ・年度（4月〜翌年3月）ごとに書く。土日は休み。
+     off ＝ 土日以外の休み（GW・お盆・年末年始など）、work ＝ 土日の出勤日
+   ・新しい年度のカレンダーが出たら、ここに1年度ぶん足す（足していない月は「未登録」で手入力）
+   ========================================================= */
+const TOYOTA_CAL = {
+  // 2026年度：豊田（本社）・工場の標準。年間休日121日（土日104日＋土日以外17日）・稼働日244日
+  //   GW 4/29〜5/5（5/6は出勤）、お盆 8/8〜8/16、年末年始 12/26〜1/5。祝日（海の日・敬老の日・スポーツの日など）は出勤
+  2026: { name:"2026年度", work:[],
+    off:["2026-04-29","2026-04-30","2026-05-01","2026-05-04","2026-05-05",
+         "2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14",
+         "2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-04","2027-01-05"] }
+};
+// 当月（1〜12）が何年か：今日にいちばん近い年にする（12月に「1月」を選べば来年の1月）
+function calYear(m){
+  const now = new Date(), tm = now.getMonth()+1; let y = now.getFullYear();
+  if(m - tm > 6) y--; else if(tm - m > 6) y++;
+  return y;
+}
+// その年・月の稼働日数。カレンダーが入っていない月は null
+function toyotaDays(y, m){
+  const fy = m >= 4 ? y : y-1, c = TOYOTA_CAL[fy]; if(!c) return null;
+  const p2 = n => (n<10?"0":"")+n, off = new Set(c.off), work = new Set(c.work);
+  let n = 0; const last = new Date(y, m, 0).getDate();
+  for(let d=1; d<=last; d++){
+    const key = y+"-"+p2(m)+"-"+p2(d), wd = new Date(y, m-1, d).getDay();
+    if(work.has(key) || (wd!==0 && wd!==6 && !off.has(key))) n++;
+  }
+  return n;
+}
+// 当月が変わったら、3か月ぶんの稼働日をトヨタカレンダーで入れ直す（手で直した数は、月を変えるまでそのまま）
+function applyToyotaCal(M){
+  const y0 = calYear(M);
+  [0,1,2].forEach(k=>{
+    const mm = M+k, y = y0 + Math.floor((mm-1)/12), m = (mm-1)%12+1;
+    const v = toyotaDays(y, m), inp = $("d"+k);
+    if(v){ inp.value = v; inp.dataset.src = "cal"; }
+    else { inp.value = ""; inp.dataset.src = "none"; }
+    inp.dataset.ym = y+"年"+m+"月";
+  });
+  S.calMonth = M;
+  showCalCaps();
+}
+function showCalCaps(){
+  [0,1,2].forEach(k=>{
+    const inp = $("d"+k), cap = $("dc"+k), s = inp.dataset.src || "";
+    inp.classList.toggle("cal", s==="cal");
+    cap.className = "calcap " + s;
+    cap.textContent = s==="cal" ? "トヨタカレンダー" : s==="hand" ? "手入力" : s==="none" ? "カレンダー未登録（手で入力）" : "";
+    cap.title = inp.dataset.ym || "";
+  });
+}
+
 function updateMonthLabels(){
   const M=+$("month").value||S.month; if(!M) return;
   [0,1,2].forEach(k=>$("dl"+k).textContent = mAdd(M,k)+"月");
+  if(S.calMonth !== M) applyToyotaCal(M);   // 当月が変わったときだけ入れ直す
   if(S.tpl){
     const pm=S.tpl.prevMonths, pd=S.tpl.prevDays;
     const hint=[0,1,2].map(k=>{ const m=mAdd(M,k); const j=pm.indexOf(m); return j>=0&&pd[j]? `${m}月=${pd[j]}日` : null; }).filter(Boolean);
@@ -1386,7 +1444,7 @@ async function addLogSheet(zip, wb, log, T, days){
   ["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{ e.preventDefault(); if(ev==="drop"||e.target===drop) drop.classList.remove("over"); }));
   document.addEventListener("drop",e=>{ if(e.target.closest && e.target.closest("#lt_drop")) return; if(e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]); });
   $("month").addEventListener("change",()=>{ S.month=+$("month").value; S.rows.forEach(r=>r.cells=[]); updateMonthLabels(); recompute(); });
-  [0,1,2].forEach(k=>$("d"+k).addEventListener("input",()=>{ updateMonthLabels(); if(S.docs.some(d=>d.rate)) recompute(); else { renderTable(); renderKpi(); updateOut(); } }));
+  [0,1,2].forEach(k=>$("d"+k).addEventListener("input",()=>{ $("d"+k).dataset.src = $("d"+k).value ? "hand" : ""; showCalCaps(); updateMonthLabels(); if(S.docs.some(d=>d.rate)) recompute(); else { renderTable(); renderKpi(); updateOut(); } }));
   $("ack").addEventListener("change",updateOut);
   $("btnOut").addEventListener("click",exportXlsx);
   $("filters").addEventListener("click",e=>{ const f=e.target.dataset.f; if(!f) return; S.filter=f; [...$("filters").querySelectorAll("button[data-f]")].forEach(b=>b.classList.toggle("on",b.dataset.f===f)); renderTable(); });
