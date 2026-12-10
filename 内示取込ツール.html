@@ -113,6 +113,7 @@
   .yama .bar{height:18px;background:#7b9cc4;border-radius:3px}
   .yama .bar.peak{background:#e8710a}
   #ltSec .wrap{max-height:none;background:#fff}
+  #lt_btnHtml{background:var(--navy)} #lt_btnHtml:disabled{background:#c5cad3}
   table.lt{border-collapse:collapse;font-size:13px;white-space:nowrap}
   table.lt td{border:1px solid #9aa5b5;padding:4px 6px;text-align:center;vertical-align:middle;min-width:44px}
   table.lt td.title{font-size:24px;font-weight:bold;border:none;text-align:left;padding:6px 4px}
@@ -144,7 +145,7 @@
 </head>
 <body>
 <header>
-  <h1>客先内示 → 管理シート・リミット表 ツール</h1><span class="ver">ver 2026-12-02</span>
+  <h1>客先内示 → 管理シート・リミット表 ツール</h1><span class="ver">ver 2026-12-10</span>
   <div class="steps">
     <span><b>1</b>管理シートと各社の内示ファイルをまとめてドロップ</span>
     <span><b>2</b>稼働日数を入力</span>
@@ -253,7 +254,7 @@
       <div style="flex:1"></div>
       <button class="btn-main" id="lt_btnXlsx" disabled>Excel出力（リミット表）</button>
       <button class="btn-sub" id="lt_btnPrint" disabled>印刷</button>
-      <button class="btn-main" id="lt_btnHtml" disabled style="background:var(--navy)">HTML出力（現場用・済みチェック）</button>
+      <button class="btn-main" id="lt_btnHtml" disabled>HTML出力（現場用・済みチェック）</button>
     </div>
     <div id="lt_ackRow" class="hidden" style="margin-top:10px;color:var(--ng);font-weight:bold">
       <label><input type="checkbox" id="lt_ack" style="transform:scale(1.4);margin-right:8px">赤（NG）の内容を確認しました。NGの品番を除いたまま出力します</label>
@@ -1342,6 +1343,7 @@ function updateOut(){
   const need = S.rows.some(r=>rowStatus(r)==="need");
   $("ackRow").classList.toggle("hidden", !need);
   $("btnOut").disabled = !(ready && (!need || $("ack").checked));
+  if(window.LT) LT.updateButtons();
 }
 
 /* =========================================================
@@ -1368,7 +1370,8 @@ function setCellValue(xml, ref, value){
   return { xml: xml.replace(rre, `${rh[1]}>${inner.slice(0,pos)}${newC}${inner.slice(pos)}</row>`) };
 }
 
-async function exportXlsx(){
+// 管理シート（.xlsx）の中身を作る。保存はしない（「管理シートを出力」と「HTML出力」の両方から使う）
+async function buildKanri(){
   const tpl=S.tpl, zip=await JSZip.loadAsync(tpl.buf), M=S.month, T=[0,1,2].map(k=>mAdd(M,k)), days=dayVals();
   let xml = await zip.file(tpl.sheet.path).async("string");
   const qc = tpl.qtyCol, log=[];
@@ -1398,8 +1401,14 @@ async function exportXlsx(){
   if(CFG.addLogSheet) wb = await addLogSheet(zip, wb, log, T, days);
   zip.file("xl/workbook.xml", wb);
   const blob = await zip.generateAsync({type:"blob", compression:"DEFLATE", mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  return { blob, name: tpl.name.replace(/\.(xlsx|xlsm|xls)$/i,"") + `_${M}月度内示反映.xlsx` };
+}
+window.buildKanri = buildKanri;
+window.importReady = () => !$("btnOut").disabled;   // 「管理シートを出力」が押せる（緑）とき true
+async function exportXlsx(){
+  const { blob, name } = await buildKanri();
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-  a.download = tpl.name.replace(/\.(xlsx|xlsm|xls)$/i,"") + `_${M}月度内示反映.xlsx`;
+  a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   // 出力した管理シートから、下にリミット表を自動で作る（式のセルは新しい月産数・稼働日数で計算し直す）
   if(window.LT){
@@ -1872,7 +1881,8 @@ function renderSide(p, M){
 function updateButtons(){
   const hasNg = parsed && parsed.issues.some(x=>x.lv==="ng");
   const ok = !!model && (!hasNg || $("ack").checked);
-  $("btnXlsx").disabled = !ok; $("btnHtml").disabled = !ok; $("btnPrint").disabled = !model;
+  // HTML出力は、上の「管理シートを出力」が押せる（緑）ときも押せる（押すと今の内容でリミット表を作ってから出す）
+  $("btnXlsx").disabled = !ok; $("btnHtml").disabled = !(ok || (window.importReady && importReady())); $("btnPrint").disabled = !model;
 }
 
 function refresh(){
@@ -2628,6 +2638,7 @@ async function handleFile(file){
   return loadBook(await file.arrayBuffer(), file.name, {});
 }
 // buf：Excelファイルの中身、opt.recalc：式のセルを必ず計算し直す、opt.auto：「管理シートを出力」から呼ばれた
+let lastSource = "";   // いまのリミット表の元："auto"＝上の内示取込から、"file"＝下の枠にドロップした管理シート
 async function loadBook(buf, fname, opt){
   const st = $("status");
   try{
@@ -2637,7 +2648,7 @@ async function loadBook(buf, fname, opt){
     for(const sh of sheets){ const p = parseKanri(sh, opt); if(p && p.areas.length && (!best || p.areas.length > best.areas.length)) best = p; }
     if(best && best.month) $("month").value = best.month + "月度";
     if(!best && opt.auto){
-      st.className="warn"; st.textContent="■ 管理シートは出力しました。ただし、この管理シートには「生産リミット時間」の列（または時刻の入った品番）がないため、リミット表は作れませんでした";
+      st.className="warn"; st.textContent=(opt.html ? "■ " : "■ 管理シートは出力しました。ただし、") + "この管理シートには「生産リミット時間」の列（または時刻の入った品番）がないため、リミット表は作れませんでした";
       $("result").classList.add("hidden"); return false;
     }
     // なければ、今までどおり「必要時間」行が一番多いシート（掛け置き管理表データ）を選ぶ
@@ -2647,9 +2658,9 @@ async function loadBook(buf, fname, opt){
     }
     // 月度：ファイル名に「○月」があれば使う
     const mm = fname.match(/(\d{1,2})月/); if(mm && !best.month) $("month").value = (+mm[1])+"月度";
-    parsed = best; refresh();
+    parsed = best; lastSource = opt.auto ? "auto" : "file"; refresh();
     if(opt.auto && st.className!=="ng") { const ng = best.issues.filter(x=>x.lv==="ng").length, wn = best.issues.filter(x=>x.lv==="warn").length;
-      if(!ng && !wn){ st.className="ok"; st.textContent="■ 出力した管理シートから、リミット表を作りました（"+fname+"）"; } }
+      if(!ng && !wn){ st.className="ok"; st.textContent = opt.html ? "■ 今の内容でリミット表を作り、現場用HTMLを出しました（管理シートは保存していません）" : "■ 出力した管理シートから、リミット表を作りました（"+fname+"）"; } }
     return true;
   }catch(e){
     console.error(e);
@@ -2670,10 +2681,34 @@ $("ack").addEventListener("change", updateButtons);
 $("btnXlsx").addEventListener("click", exportXlsx);
 $("btnPrint").addEventListener("click", ()=>{ document.body.classList.add("print-lt"); window.print(); setTimeout(()=>document.body.classList.remove("print-lt"), 500); });
 window.addEventListener("afterprint", ()=>document.body.classList.remove("print-lt"));
-$("btnHtml").addEventListener("click", exportHtml);
+// HTML出力：上の内示取込の準備ができていれば、今の内容でリミット表を作り直してから出す
+//（下の枠に手直しした管理シートを入れたときは、そのリミット表をそのまま出す）
+async function htmlClick(){
+  const btn = $("btnHtml");
+  if(window.importReady && importReady() && lastSource !== "file"){
+    btn.disabled = true;
+    try{
+      const r = await window.buildKanri();
+      const ok = await loadBook(await r.blob.arrayBuffer(), r.name, { recalc:true, auto:true, html:true });
+      if(!ok){ updateButtons(); document.getElementById("ltSec").scrollIntoView({ behavior:"smooth", block:"start" }); return; }
+    }catch(e){ console.error(e); const st=$("status"); st.className="ng"; st.textContent="■ NG：リミット表を作れませんでした（"+e.message+"）"; updateButtons(); return; }
+    updateButtons();
+  }
+  if(!model) return;
+  // 赤（NG）があるときは、「確認しました」にチェックが入るまで出さない（今までと同じ決まり）
+  if(parsed.issues.some(x=>x.lv==="ng") && !$("ack").checked){
+    const st=$("status"); st.className="ng";
+    st.textContent="■ リミット表に赤（NG）があります。下の内容を確かめて「確認しました」にチェックを入れてから、もう一度「HTML出力」を押してください";
+    document.getElementById("ltSec").scrollIntoView({ behavior:"smooth", block:"start" });
+    return;
+  }
+  exportHtml();
+}
+$("btnHtml").addEventListener("click", htmlClick);
 loadPrefs();
 // 内示取込の「管理シートを出力」から使う入口
-window.LT = { load: loadBook, section: document.getElementById("ltSec") };
+window.LT = { load: loadBook, updateButtons: updateButtons, section: document.getElementById("ltSec") };
+updateButtons();
 })();
 </script>
 <script>/* オフライン保存（Wi-Fiがあれば最新版、なければ最後に開いた版で動く） */if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){});</script>
